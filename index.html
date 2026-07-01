@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>도수치료 스케줄 관리</title>
+
+<!-- PWA Manifest (인라인) -->
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%EB%8F%84%EC%88%98%EC%B9%98%EB%A3%8C+%EC%8A%A4%EC%BC%80%EC%A4%84+%EA%B4%80%EB%A6%AC%22%2C%22short_name%22%3A%22%EB%8F%84%EC%88%98%EC%B9%98%EB%A3%8C%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8f6f1%22%2C%22theme_color%22%3A%22%231a2744%22%2C%22orientation%22%3A%22portrait%22%2C%22lang%22%3A%22ko%22%7D">
+
+<!-- PWA 테마 / 상태바 -->
+<meta name="theme-color" content="#1a2744">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="도수치료">
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- iOS 홈화면 아이콘 (인라인 SVG → Data URL) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%231a2744'/%3E%3Ccircle cx='96' cy='58' r='22' fill='none' stroke='%23e8b55a' stroke-width='6'/%3E%3Cpath d='M96 82 Q78 84 72 96 Q66 108 66 124 Q74 128 86 128 Q86 112 96 108 Q106 112 106 128 Q118 128 126 124 Q126 108 120 96 Q114 84 96 82Z' fill='%23e8b55a'/%3E%3Cpath d='M72 100 Q58 102 54 116 Q52 126 58 130 Q64 132 70 128' fill='none' stroke='%23e8b55a' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M120 100 Q134 102 138 116 Q140 126 134 130 Q128 132 122 128' fill='none' stroke='%23e8b55a' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M86 128 Q86 148 82 162 Q80 168 86 170 Q92 172 96 168 Q100 172 106 170 Q112 168 110 162 Q106 148 106 128' fill='%23e8b55a'/%3E%3Ctext x='96' y='186' font-size='14' fill='%23e8b55a' text-anchor='middle' font-family='sans-serif' font-weight='bold'%3E도수치료%3C/text%3E%3C/svg%3E">
+
+<!-- 안드로이드 아이콘 -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%231a2744'/%3E%3Ccircle cx='96' cy='58' r='22' fill='none' stroke='%23e8b55a' stroke-width='6'/%3E%3Cpath d='M96 82 Q78 84 72 96 Q66 108 66 124 Q74 128 86 128 Q86 112 96 108 Q106 112 106 128 Q118 128 126 124 Q126 108 120 96 Q114 84 96 82Z' fill='%23e8b55a'/%3E%3Cpath d='M72 100 Q58 102 54 116 Q52 126 58 130 Q64 132 70 128' fill='none' stroke='%23e8b55a' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M120 100 Q134 102 138 116 Q140 126 134 130 Q128 132 122 128' fill='none' stroke='%23e8b55a' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M86 128 Q86 148 82 162 Q80 168 86 170 Q92 172 96 168 Q100 172 106 170 Q112 168 110 162 Q106 148 106 128' fill='%23e8b55a'/%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap');
+:root{
+  --navy:#1a2744;--nmid:#253460;--teal:#2a7f8a;--teal2:#3aa8b5;
+  --gold:#c8963e;--gold2:#e8b55a;--cream:#f8f6f1;
+  --g100:#f3f4f6;--g200:#e5e7eb;--g300:#d1d5db;--g400:#9ca3af;--g600:#6b7280;--g800:#1f2937;
+  --lb:#fff3cd;--lbd:#ffc107;--empty:#f8f9fa;--red:#dc3545;--purple:#7c3aed;
+  --green:#16a34a;--green2:#dcfce7;--orange:#ea580c;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--cream);color:var(--g800);min-height:100vh;}
+.app-hdr{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:150;box-shadow:0 2px 12px rgba(0,0,0,.3);}
+.app-hdr h1{font-size:16px;font-weight:700;}.app-hdr h1 span{color:var(--gold2);}
+.hdr-right{display:flex;align-items:center;gap:10px;}
+.search-wrap{position:relative;}
+.search-inp{padding:6px 30px 6px 10px;border:none;border-radius:20px;font-family:inherit;font-size:12px;background:rgba(255,255,255,.15);color:#fff;width:140px;transition:all .2s;}
+.search-inp::placeholder{color:rgba(255,255,255,.5);}
+.search-inp:focus{outline:none;background:rgba(255,255,255,.25);width:180px;}
+.search-ico{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none;}
+.hdr-yr{font-size:11px;color:var(--g400);}
+
+/* SEARCH RESULTS */
+.search-results{position:absolute;top:calc(100% + 6px);right:0;background:#fff;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.2);width:280px;max-height:300px;overflow-y:auto;z-index:200;display:none;}
+.search-results.open{display:block;}
+.sr-item{padding:10px 14px;border-bottom:1px solid var(--g200);cursor:pointer;transition:background .15s;}
+.sr-item:hover{background:var(--g100);}
+.sr-item:last-child{border-bottom:none;}
+.sr-name{font-weight:700;font-size:13px;color:var(--navy);}
+.sr-info{font-size:11px;color:var(--g600);margin-top:2px;}
+.sr-none{padding:16px;text-align:center;color:var(--g400);font-size:12px;}
+
+/* TABS */
+.tab-bar{display:flex;background:var(--nmid);overflow-x:auto;}
+.tab-btn{flex:none;padding:10px 16px;color:rgba(255,255,255,.6);background:none;border:none;font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all .2s;}
+.tab-btn.active{color:var(--gold2);border-bottom-color:var(--gold2);}
+.tab-btn:hover{color:#fff;}
+.page{display:none;padding:14px;}.page.active{display:block;}
+
+/* DATE NAV */
+.date-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.nav-btn{background:var(--navy);color:#fff;border:none;border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit;transition:background .2s;}
+.nav-btn:hover{background:var(--teal);}
+.today-btn{background:var(--gold)!important;}
+.date-lbl{font-size:14px;font-weight:700;color:var(--navy);flex:1;text-align:center;}
+
+/* SCHEDULE TABLE */
+.sch-wrap{overflow-x:auto;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,.08);}
+.sch-tbl{width:100%;border-collapse:collapse;min-width:480px;background:#fff;}
+.sch-tbl th{background:var(--navy);color:#fff;padding:8px 4px;font-size:11px;font-weight:600;text-align:center;border:1px solid rgba(255,255,255,.1);}
+.sch-tbl th.tc{width:54px;background:var(--nmid);}
+.sch-tbl th.sat{background:#1d4fd8;}
+.sch-tbl td{border:1px solid var(--g200);padding:0;height:36px;vertical-align:middle;}
+.tm-cell{background:var(--navy);color:rgba(255,255,255,.75);font-size:9px;font-weight:500;padding:0 4px;text-align:center;white-space:nowrap;}
+.ln-lbl{background:var(--nmid)!important;color:rgba(255,255,255,.7);font-size:9px;text-align:center;}
+.ln-cell{background:var(--lb)!important;color:#856404;font-size:10px;font-weight:600;text-align:center;border-left:3px solid var(--lbd)!important;}
+
+/* SLOT */
+.slot-btn{width:100%;height:100%;border:none;background:var(--empty);cursor:pointer;font-family:inherit;transition:background .15s;padding:1px 2px;display:flex;align-items:center;justify-content:center;min-height:36px;}
+.slot-btn:hover{background:rgba(42,127,138,.1);}
+.slot-btn.fill{background:var(--teal);color:#fff;}
+.slot-btn.fill-new{background:var(--green);color:#fff;}
+.slot-btn.sat-f{background:#1d4fd8;color:#fff;}
+.slot-btn.sat-fn{background:#1552a0;color:#fff;}
+.slot-btn.dbl-t{background:var(--purple);color:#fff;border-radius:3px 3px 0 0;border-bottom:1px dashed rgba(255,255,255,.4)!important;}
+.slot-btn.dbl-t-new{background:#5b21b6;color:#fff;border-radius:3px 3px 0 0;border-bottom:1px dashed rgba(255,255,255,.4)!important;}
+.slot-btn.dbl-b{background:#6d28d9;color:rgba(255,255,255,.85);font-size:9px;border-radius:0 0 3px 3px;}
+.slot-btn.eplus{color:var(--g300);font-size:16px;}
+.si{display:flex;align-items:center;width:100%;height:100%;padding:0 3px;gap:1px;}
+.sn{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;font-weight:700;}
+.nbadge{font-size:7px;background:rgba(255,255,255,.35);border-radius:2px;padding:0 2px;flex-shrink:0;}
+.cico{flex-shrink:0;width:14px;height:14px;border-radius:3px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:8px;cursor:pointer;}
+.cico:hover{background:rgba(255,255,255,.45);}
+
+/* LEGEND */
+.legend{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;align-items:center;font-size:10px;color:var(--g600);}
+.ldot{width:11px;height:11px;border-radius:2px;flex-shrink:0;}
+
+/* NOTE */
+.note{background:rgba(42,127,138,.07);border:1px solid rgba(42,127,138,.25);border-radius:8px;padding:8px 12px;font-size:11px;color:var(--teal);margin-bottom:10px;}
+
+/* STATS CARDS */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px;}
+.sc{background:#fff;border-radius:10px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);border-left:4px solid var(--teal);}
+.sc.gold{border-left-color:var(--gold);}.sc.navy{border-left-color:var(--navy);}.sc.green{border-left-color:var(--green);}.sc.orange{border-left-color:var(--orange);}
+.sc .lbl{font-size:10px;color:var(--g600);margin-bottom:4px;font-weight:500;}
+.sc .val{font-size:20px;font-weight:700;color:var(--navy);}
+.sc .sub{font-size:10px;color:var(--g400);margin-top:1px;}
+
+/* BAR CHART */
+.bar-section{background:#fff;border-radius:10px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:14px;}
+.bar-title{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:12px;}
+.bar-chart{display:flex;align-items:flex-end;gap:4px;height:120px;border-bottom:2px solid var(--g200);padding-bottom:0;}
+.bar-col{display:flex;flex-direction:column;align-items:center;flex:1;height:100%;justify-content:flex-end;}
+.bar-stack{width:100%;display:flex;flex-direction:column;justify-content:flex-end;border-radius:3px 3px 0 0;overflow:hidden;min-height:2px;}
+.bar-new{background:var(--green);width:100%;}
+.bar-re{background:var(--teal);width:100%;}
+.bar-lbl{font-size:8px;color:var(--g600);margin-top:3px;text-align:center;}
+.bar-v{font-size:8px;color:var(--navy);font-weight:700;margin-bottom:1px;}
+.bar-legend{display:flex;gap:12px;margin-top:8px;font-size:11px;}
+.bl-item{display:flex;align-items:center;gap:4px;}
+.bl-dot{width:10px;height:10px;border-radius:2px;}
+
+/* SECTION TITLE */
+.stitle{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px;padding-left:7px;border-left:3px solid var(--gold);}
+
+/* DATA TABLE */
+.dtbl{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);font-size:11px;}
+.dtbl th{background:var(--navy);color:#fff;padding:8px 8px;font-weight:600;text-align:center;}
+.dtbl td{padding:7px 8px;border-bottom:1px solid var(--g200);text-align:center;}
+.dtbl tr:last-child td{border-bottom:none;}
+.dtbl tr:nth-child(even) td{background:var(--g100);}
+.dtbl .tr-row td{background:var(--navy)!important;color:#fff;font-weight:700;}
+.yr-sel{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.yr-sel select{padding:6px 10px;border:2px solid var(--navy);border-radius:6px;font-family:inherit;font-size:12px;font-weight:600;color:var(--navy);background:#fff;cursor:pointer;}
+
+/* ══ 예약 모달 ══ */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;align-items:center;justify-content:center;}
+.mo.open{display:flex;}
+.mbox{background:#fff;border-radius:14px;padding:20px;width:92%;max-width:400px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.22);}
+.mbox h3{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:3px;}
+.minfo{font-size:10px;color:var(--g600);margin-bottom:12px;}
+.mlbl{font-size:11px;font-weight:700;color:var(--navy);margin-bottom:4px;}
+.minp{width:100%;padding:8px 10px;border:2px solid var(--g200);border-radius:8px;font-family:inherit;font-size:13px;margin-bottom:8px;transition:border-color .2s;}
+.minp:focus{outline:none;border-color:var(--teal);}
+.minp-sm{padding:7px 10px;border:1.5px solid var(--g200);border-radius:7px;font-family:inherit;font-size:12px;width:100%;margin-bottom:6px;transition:border-color .2s;}
+.minp-sm:focus{outline:none;border-color:var(--teal);}
+.btype{display:flex;gap:6px;margin-bottom:8px;}
+.tb{flex:1;padding:8px;border:2px solid var(--g200);border-radius:8px;background:#fff;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--g600);}
+.tb.on{border-color:var(--teal);background:rgba(42,127,138,.08);color:var(--teal);}
+.tb.on.d2{border-color:var(--purple);background:rgba(124,58,237,.06);color:var(--purple);}
+.d2note{font-size:10px;color:var(--purple);background:rgba(124,58,237,.05);border-radius:5px;padding:5px 8px;margin-bottom:8px;}
+.macts{display:flex;gap:6px;}
+.macts button{flex:1;padding:9px;border:none;border-radius:8px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;}
+.bc{background:var(--g200);color:var(--g800);}
+.bx{background:var(--red);color:#fff;}
+.bs{background:var(--teal);color:#fff;}
+
+/* 환자 목록(동명이인) */
+.pt-list{margin-bottom:8px;max-height:200px;overflow-y:auto;}
+.pt-item{display:flex;align-items:center;gap:6px;padding:8px 10px;border:2px solid var(--g200);border-radius:8px;margin-bottom:5px;cursor:pointer;transition:all .15s;font-size:11px;}
+.pt-item:hover{border-color:var(--teal);background:rgba(42,127,138,.04);}
+.pt-item.sel{border-color:var(--teal);background:rgba(42,127,138,.08);}
+.pt-nm{font-weight:700;color:var(--navy);}
+.pt-info{font-size:10px;color:var(--g600);}
+.new-pt-btn{width:100%;padding:8px;border:2px dashed var(--teal);border-radius:8px;background:rgba(42,127,138,.04);color:var(--teal);font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;margin-bottom:8px;}
+
+/* ══ 상담기록지 모달 ══ */
+.chov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;align-items:flex-start;justify-content:center;overflow-y:auto;padding:10px 0;}
+.chov.open{display:flex;}
+.chbox{background:#fff;border-radius:14px;width:96%;max-width:700px;margin:auto;box-shadow:0 8px 40px rgba(0,0,0,.3);overflow:hidden;}
+.chhdr{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;}
+.chhdr h2{font-size:15px;font-weight:700;}
+.chhdr .cpat{font-size:11px;color:var(--gold2);margin-top:2px;}
+.ccls{background:rgba(255,255,255,.15);border:none;color:#fff;width:28px;height:28px;border-radius:6px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.ch-tabs{display:flex;background:var(--g100);border-bottom:1px solid var(--g200);}
+.cht{flex:1;padding:10px;text-align:center;font-size:12px;font-weight:600;cursor:pointer;color:var(--g600);border:none;background:none;font-family:inherit;border-bottom:3px solid transparent;}
+.cht.on{color:var(--teal);border-bottom-color:var(--teal);background:#fff;}
+.cbody{padding:14px;}
+.cf-sec{background:var(--g100);border-radius:8px;padding:10px;margin-bottom:10px;}
+.cf-st{font-size:11px;font-weight:700;color:var(--navy);margin-bottom:8px;border-bottom:2px solid var(--navy);padding-bottom:3px;}
+.cf-row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.cf-g{display:flex;flex-direction:column;gap:3px;}
+.cf-g.f1{flex:1;min-width:90px;}
+.cflbl{font-size:10px;font-weight:700;color:var(--navy);}
+.cfinp{border:1.5px solid var(--g200);border-radius:6px;padding:6px 9px;font-family:inherit;font-size:12px;transition:border-color .2s;width:100%;}
+.cfinp:focus{outline:none;border-color:var(--teal);}
+.cfta{border:1.5px solid var(--g200);border-radius:6px;padding:6px 9px;font-family:inherit;font-size:11px;resize:vertical;min-height:48px;width:100%;}
+.cfta:focus{outline:none;border-color:var(--teal);}
+.cfopts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:3px;}
+.cfopt{display:flex;align-items:center;gap:3px;font-size:11px;cursor:pointer;}
+.cfopt input{cursor:pointer;width:13px;height:13px;accent-color:var(--teal);}
+.vas-row{display:flex;align-items:center;gap:8px;}
+.vassl{flex:1;accent-color:var(--teal);}
+.vasv{width:26px;text-align:center;font-size:14px;font-weight:700;color:var(--navy);}
+.bmap-wrap{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px 0;}
+.bmap-it{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bmap-it svg{cursor:crosshair;border:1px solid var(--g200);border-radius:5px;background:#fff;}
+.bmap-it svg[id="bmF"],.bmap-it svg[id="bmB"]{width:72px;height:148px;}
+.bmap-it svg[id="bmSL"],.bmap-it svg[id="bmSR"]{width:54px;height:148px;}
+.bmaplbl{font-size:9px;color:var(--g600);}
+
+/* PEN */
+.pen-tb{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid var(--g200);flex-wrap:wrap;}
+.ptb-btn{padding:5px 10px;border:2px solid var(--g200);border-radius:6px;background:#fff;font-family:inherit;font-size:11px;cursor:pointer;font-weight:600;color:var(--g600);transition:all .15s;}
+.ptb-btn.on{border-color:var(--navy);color:var(--navy);background:var(--g100);}
+.ptb-btn:hover{border-color:var(--teal);color:var(--teal);}
+.psz-wrap{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--g600);}
+.psz{width:60px;accent-color:var(--teal);}
+.cdots{display:flex;gap:4px;flex-wrap:wrap;}
+.cdot{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:border-color .15s;}
+.cdot.on{border-color:var(--g800);}
+.pcwrap{overflow:auto;background:#f5f5f5;border:1px solid var(--g200);margin:0 12px 8px;border-radius:8px;position:relative;min-height:200px;}
+canvas#penCv{display:block;touch-action:none;}
+.phint{font-size:10px;color:var(--g400);text-align:center;padding:4px;}
+
+/* CHART ACTIONS */
+.cacts{display:flex;gap:6px;padding:10px 14px;border-top:1px solid var(--g200);background:#fafafa;}
+.cacts button{flex:1;padding:9px;border:none;border-radius:8px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;}
+.ca-cl{background:var(--g200);color:var(--g800);}
+.ca-pr{background:var(--navy);color:#fff;}
+.ca-sv{background:var(--teal);color:#fff;}
+
+/* PRICE TAG */
+.price-tag{background:var(--navy);color:#fff;border-radius:6px;padding:3px 7px;font-size:9px;font-weight:600;flex-shrink:0;}
+.price-tag.legacy{background:var(--orange);}
+</style>
+</head>
+<body>
+<!-- ── PWA 설치 배너 (안드로이드 Chrome) ── -->
+<div id="installBanner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;background:var(--navy);color:#fff;padding:14px 16px;align-items:center;gap:12px;box-shadow:0 -4px 20px rgba(0,0,0,.3);border-top:3px solid var(--gold);">
+  <div style="font-size:28px">📲</div>
+  <div style="flex:1">
+    <div style="font-size:13px;font-weight:700;margin-bottom:2px">앱으로 설치하기</div>
+    <div style="font-size:11px;color:var(--g400)">홈화면에 추가하면 앱처럼 바로 실행!</div>
+  </div>
+  <button onclick="installPWA()" style="background:var(--gold);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;">설치</button>
+  <button onclick="dismissBanner()" style="background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:8px;padding:9px 12px;font-family:inherit;font-size:12px;cursor:pointer;flex-shrink:0;">✕</button>
+</div>
+
+<!-- ── iOS 설치 안내 (Safari 최초 1회) ── -->
+<div id="iosBanner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;background:var(--navy);color:#fff;padding:14px 16px;box-shadow:0 -4px 20px rgba(0,0,0,.35);border-top:3px solid var(--gold);">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+    <span style="font-size:24px">📱</span>
+    <div><div style="font-size:13px;font-weight:700">아이폰/아이패드 앱으로 설치</div><div style="font-size:11px;color:var(--g400);margin-top:2px">Safari 에서 아래 단계를 따라 주세요</div></div>
+    <button onclick="document.getElementById('iosBanner').style.display='none'" style="margin-left:auto;background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer;">✕</button>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <div style="background:rgba(255,255,255,.1);border-radius:8px;padding:8px 10px;font-size:11px;text-align:center;flex:1;"><div style="font-size:16px;margin-bottom:3px">1️⃣</div>하단 <b>공유</b><br><span style="font-size:9px;color:var(--g400)">(네모+화살표)</span></div>
+    <div style="background:rgba(255,255,255,.1);border-radius:8px;padding:8px 10px;font-size:11px;text-align:center;flex:1;"><div style="font-size:16px;margin-bottom:3px">2️⃣</div><b>홈 화면에</b><br><b>추가</b> 선택</div>
+    <div style="background:rgba(255,255,255,.1);border-radius:8px;padding:8px 10px;font-size:11px;text-align:center;flex:1;"><div style="font-size:16px;margin-bottom:3px">3️⃣</div>우측 상단<br><b>추가</b> 클릭</div>
+  </div>
+</div>
+
+<!-- ── 오프라인 알림 ── -->
+<div id="offlineBanner" style="display:none;position:fixed;top:56px;left:0;right:0;z-index:500;background:#dc3545;color:#fff;text-align:center;padding:8px;font-size:12px;font-weight:600;">
+  📵 오프라인 상태 — 저장된 데이터는 그대로 사용 가능합니다
+</div>
+
+<div class="app-hdr">
+  <div><h1>도수치료 <span>스케줄 관리</span></h1></div>
+  <div class="hdr-right">
+    <div class="search-wrap">
+      <input class="search-inp" id="searchInp" placeholder="환자 검색…" oninput="doSearch(this.value)" autocomplete="off">
+      <span class="search-ico">🔍</span>
+      <div class="search-results" id="searchRes"></div>
+    </div>
+    <div class="hdr-yr" id="hdrYr"></div>
+  </div>
+</div>
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('schedule',this)">📅 주간 스케줄</button>
+  <button class="tab-btn" onclick="showTab('wstats',this)">📊 주간 통계</button>
+  <button class="tab-btn" onclick="showTab('mstats',this)">📈 월간 통계</button>
+  <button class="tab-btn" onclick="showTab('revenue',this)">💰 수익 계산</button>
+</div>
+
+<!-- PAGE: SCHEDULE -->
+<div id="page-schedule" class="page active">
+  <div class="date-nav">
+    <button class="nav-btn" onclick="changeWeek(-1)">◀ 이전</button>
+    <div class="date-lbl" id="weekLbl"></div>
+    <button class="nav-btn today-btn" onclick="goToday()">오늘</button>
+    <button class="nav-btn" onclick="changeWeek(1)">다음 ▶</button>
+  </div>
+  <div class="note">슬롯 클릭→예약. 🟢=초진(새환자) 📋=상담기록지. 동명이인 자동 구별.</div>
+  <div class="sch-wrap"><table class="sch-tbl"><thead id="schedH"></thead><tbody id="schedB"></tbody></table></div>
+  <div class="legend">
+    <div style="display:flex;align-items:center;gap:4px"><div class="ldot" style="background:var(--green)"></div>초진(신규)</div>
+    <div style="display:flex;align-items:center;gap:4px"><div class="ldot" style="background:var(--teal)"></div>재진</div>
+    <div style="display:flex;align-items:center;gap:4px"><div class="ldot" style="background:var(--purple)"></div>2타임(1h)</div>
+    <div style="display:flex;align-items:center;gap:4px"><div class="ldot" style="background:var(--lb);border:1px solid var(--lbd)"></div>점심</div>
+  </div>
+</div>
+
+<!-- PAGE: 주간 통계 -->
+<div id="page-wstats" class="page">
+  <div class="yr-sel">
+    <label style="font-size:12px;font-weight:700;color:var(--navy)">연도</label>
+    <select id="yrW" onchange="renderWS()"></select>
+    <label style="font-size:12px;font-weight:700;color:var(--navy);margin-left:8px">월</label>
+    <select id="moW" onchange="renderWS()"></select>
+  </div>
+  <div class="sg" id="wsCards"></div>
+  <div class="bar-section">
+    <div class="bar-title">주차별 환자 수 (신규 / 재진)</div>
+    <div class="bar-chart" id="barChart"></div>
+    <div class="bar-legend">
+      <div class="bl-item"><div class="bl-dot" style="background:var(--green)"></div>1타임</div>
+      <div class="bl-item"><div class="bl-dot" style="background:var(--teal)"></div>2타임(×2 환산)</div>
+      <div style="font-size:10px;color:var(--g400);margin-left:4px">막대 높이 = 타임 환산 총량</div>
+    </div>
+  </div>
+  <p class="stitle">주차별 상세</p>
+  <div style="overflow-x:auto;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+    <table class="dtbl"><thead><tr><th>주차</th><th>기간</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th>토</th><th>총예약</th><th>1타임</th><th>2타임</th><th>타임환산</th><th>신규</th><th>재진</th></tr></thead><tbody id="wsBody"></tbody></table>
+  </div>
+</div>
+
+<!-- PAGE: 월간 통계 -->
+<div id="page-mstats" class="page">
+  <div class="yr-sel"><label style="font-size:12px;font-weight:700;color:var(--navy)">연도</label><select id="yrM" onchange="renderMS()"></select></div>
+  <div class="note">📌 정산: 매월 <b>8일~다음 달 7일</b> | 🟠 2026년 6월까지는 구단가(1타임 7만원) 적용</div>
+  <div class="sg" id="msCards"></div>
+  <p class="stitle">월별(정산) 환자 수 및 신규/재진</p>
+  <div style="overflow-x:auto;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+    <table class="dtbl"><thead><tr><th>정산 기간</th><th>전체</th><th>신규</th><th>재진</th></tr></thead><tbody id="msBody"></tbody></table>
+  </div>
+</div>
+
+<!-- PAGE: 수익 -->
+<div id="page-revenue" class="page">
+  <div class="yr-sel"><label style="font-size:12px;font-weight:700;color:var(--navy)">연도</label><select id="yrR" onchange="renderRV()"></select></div>
+  <div class="note">
+    💊 <b>~2026.06:</b> 1타임 70,000원 / 2타임 140,000원 (구단가)<br>
+    💊 <b>2026.07~:</b> 1타임 43,800원 / 2타임 87,600원 (신단가) | 내 수익 <b>20%</b>
+  </div>
+  <div class="sg" id="rvCards"></div>
+  <p class="stitle">월별 수익 내역</p>
+  <div style="overflow-x:auto;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+    <table class="dtbl"><thead><tr><th>정산 기간</th><th>1타임</th><th>2타임</th><th>총 매출</th><th>내 수익 20%</th><th>단가</th></tr></thead><tbody id="rvBody"></tbody></table>
+  </div>
+</div>
+
+<!-- ══ 예약 모달 ══ -->
+<div class="mo" id="moOv">
+  <div class="mbox">
+    <h3>슬롯 예약</h3>
+    <div class="minfo" id="moInfo"></div>
+    <div class="mlbl">환자명</div>
+    <input class="minp" id="moName" type="text" placeholder="환자명 입력" maxlength="20" oninput="onNameInput(this.value)" autocomplete="off">
+    <!-- 동명이인 패널 -->
+    <div id="moPtPanel" style="display:none">
+      <div class="mlbl">동일 이름 환자 선택 또는 새 환자 등록</div>
+      <div class="pt-list" id="moPtList"></div>
+      <button class="new-pt-btn" onclick="selectNewPt()">＋ 새 환자로 등록 (동명이인)</button>
+      <div id="moNewForm" style="display:none">
+        <div class="mlbl">구별 정보 (생년월일 8자리 또는 전화 끝 4자리)</div>
+        <input class="minp-sm" id="moNewId" type="text" placeholder="예: 19901225 또는 1234" maxlength="12">
+      </div>
+    </div>
+    <!-- 직접입력 -->
+    <div id="moDirectNew" style="display:none">
+      <div class="mlbl">구별 정보 <span style="font-size:10px;color:var(--g400)">(생년월일 8자리 또는 전화 끝 4자리)</span></div>
+      <input class="minp-sm" id="moIdDirect" type="text" placeholder="예: 19901225 또는 1234" maxlength="12">
+    </div>
+    <div class="mlbl">예약 타입</div>
+    <div class="btype">
+      <button class="tb on" id="tb1" onclick="setBT(1)">⏱ 1타임 30분</button>
+      <button class="tb" id="tb2" onclick="setBT(2)">⏱⏱ 2타임 1시간</button>
+    </div>
+    <div class="d2note" id="d2n" style="display:none">✅ 이 슬롯 + 다음 30분 슬롯에 동시 예약</div>
+    <div class="macts">
+      <button class="bc" onclick="closeMo()">취소</button>
+      <button class="bx" onclick="clearSlot()">비우기</button>
+      <button class="bs" onclick="saveSlot()">저장</button>
+    </div>
+
+    <!-- 환자 정보 수정 패널 (예약된 슬롯에서만 표시) -->
+    <div id="moPtEditPanel" style="display:none;margin-top:12px;border-top:1px solid var(--g200);padding-top:12px;">
+      <div class="mlbl" style="margin-bottom:6px;color:var(--teal)">👤 환자 정보 수정</div>
+      <div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:100px;">
+          <div style="font-size:10px;font-weight:600;color:var(--navy);margin-bottom:3px">전화번호 끝 4자리</div>
+          <input class="minp-sm" id="moEditPhone" type="text" placeholder="1234" maxlength="4">
+        </div>
+        <div style="flex:1;min-width:100px;">
+          <div style="font-size:10px;font-weight:600;color:var(--navy);margin-bottom:3px">메모</div>
+          <input class="minp-sm" id="moEditMemo" type="text" placeholder="특이사항 등" maxlength="30">
+        </div>
+      </div>
+      <button onclick="savePtEdit()" style="width:100%;padding:8px;border:none;border-radius:7px;background:var(--teal);color:#fff;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;">환자 정보 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 상담기록지 모달 ══ -->
+<div class="chov" id="chOv">
+  <div class="chbox">
+    <div class="chhdr">
+      <div><h2>📋 상담 기록지</h2><div class="cpat" id="cPatLbl"></div></div>
+      <button class="ccls" onclick="closeChart()">✕</button>
+    </div>
+    <div class="ch-tabs">
+      <button class="cht on" id="chtD" onclick="switchChMode('digital')">🖊 디지털 입력</button>
+      <button class="cht" id="chtP" onclick="switchChMode('pen')">✏️ 수기 입력 (펜/S펜)</button>
+    </div>
+
+    <!-- 디지털 폼 -->
+    <div id="chDigital">
+      <div class="cbody">
+
+        <!-- 기본 정보 -->
+        <div class="cf-sec">
+          <div class="cf-st">기본 정보</div>
+          <div class="cf-row">
+            <div class="cf-g f1"><span class="cflbl">성명</span><input class="cfinp" id="cfName" type="text"></div>
+            <div class="cf-g" style="width:80px">
+              <span class="cflbl">성별</span>
+              <div class="cfopts"><label class="cfopt"><input type="radio" name="cfG" value="남"> 남</label><label class="cfopt"><input type="radio" name="cfG" value="여"> 여</label></div>
+            </div>
+            <div class="cf-g" style="width:64px"><span class="cflbl">나이</span><input class="cfinp" id="cfAge" type="number" placeholder="35"></div>
+            <div class="cf-g" style="width:130px"><span class="cflbl">초진일자</span><input class="cfinp" id="cfFd" type="date"></div>
+          </div>
+          <div class="cf-row">
+            <div class="cf-g f1"><span class="cflbl">전화번호 끝 4자리</span><input class="cfinp" id="cfPhone" type="text" placeholder="1234" maxlength="4"></div>
+            <div class="cf-g f1"><span class="cflbl">방문 횟수</span><input class="cfinp" id="cfVisitCount" type="text" readonly style="background:var(--g100);color:var(--navy);font-weight:700;"></div>
+          </div>
+        </div>
+
+        <!-- 1. 병력 -->
+        <div class="cf-sec">
+          <div class="cf-st">1. 이전 병력 및 수술</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+            <span class="cflbl">이전 병력</span>
+            <div class="cfopts"><label class="cfopt"><input type="radio" name="cfHx" value="있음"> 있음</label><label class="cfopt"><input type="radio" name="cfHx" value="없음"> 없음</label></div>
+          </div>
+          <input class="cfinp" id="cfDisease" type="text" placeholder="질환명 (정형외과, 신경써야 할 사항)" style="margin-bottom:6px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+            <span class="cflbl">수술 경험</span>
+            <div class="cfopts"><label class="cfopt"><input type="radio" name="cfSg" value="있음"> 있음</label><label class="cfopt"><input type="radio" name="cfSg" value="없음"> 없음</label></div>
+          </div>
+          <input class="cfinp" id="cfSgR" type="text" placeholder="수술 사유">
+        </div>
+
+        <!-- 2. 알러지 -->
+        <div class="cf-sec">
+          <div class="cf-st">2. 알러지 (피부관련)</div>
+          <div class="cfopts" style="margin-bottom:6px"><label class="cfopt"><input type="radio" name="cfAl" value="있음"> 있음</label><label class="cfopt"><input type="radio" name="cfAl" value="없음"> 없음</label></div>
+          <input class="cfinp" id="cfAlD" type="text" placeholder="알러지 내용">
+        </div>
+
+        <!-- 통증 부위 (4방향) + VAS -->
+        <div class="cf-sec">
+          <div class="cf-st">어디가 불편하신가요? (아픈 부위 체크)</div>
+          <div class="bmap-wrap" style="gap:8px;">
+
+            <!-- 앞면 -->
+            <div class="bmap-it">
+              <svg id="bmF" viewBox="0 0 80 165" onclick="bmClick(event,'F')" style="background:#fff;">
+                <!-- 머리 -->
+                <ellipse cx="40" cy="10" rx="9" ry="10" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 목 -->
+                <path d="M36,20 Q36,24 36,26 M44,20 Q44,24 44,26" fill="none" stroke="#333" stroke-width="1.1"/>
+                <!-- 어깨~팔 왼쪽(화면기준 오른) -->
+                <path d="M27,26 Q22,27 19,30 Q17,34 17,39 Q17,45 19,49 Q21,52 24,52 Q26,51 27,48 Q27,42 27,35" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 아래팔 왼쪽 -->
+                <path d="M24,52 Q22,57 22,63 Q22,67 23,70 Q24,72 25,72" fill="none" stroke="#333" stroke-width="1.1"/>
+                <!-- 손 왼쪽 -->
+                <path d="M23,70 Q21,73 21,76 Q22,78 24,78 Q25,76 25,73" fill="none" stroke="#333" stroke-width="1"/>
+                <!-- 어깨~팔 오른쪽 -->
+                <path d="M53,26 Q58,27 61,30 Q63,34 63,39 Q63,45 61,49 Q59,52 56,52 Q54,51 53,48 Q53,42 53,35" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 아래팔 오른쪽 -->
+                <path d="M56,52 Q58,57 58,63 Q58,67 57,70 Q56,72 55,72" fill="none" stroke="#333" stroke-width="1.1"/>
+                <!-- 손 오른쪽 -->
+                <path d="M57,70 Q59,73 59,76 Q58,78 56,78 Q55,76 55,73" fill="none" stroke="#333" stroke-width="1"/>
+                <!-- 몸통 윤곽 -->
+                <path d="M27,26 Q26,30 26,35 Q26,42 27,49 Q28,54 29,58 Q30,62 32,65 Q36,68 40,68 Q44,68 48,65 Q50,62 51,58 Q52,54 53,49 Q54,42 54,35 Q54,30 53,26" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 쇄골 -->
+                <path d="M32,26 Q36,28 40,28 Q44,28 48,26" fill="none" stroke="#333" stroke-width="0.8"/>
+                <!-- 가슴선 (여성) -->
+                <path d="M31,38 Q33,43 36,44 Q38,44 39,42" fill="none" stroke="#333" stroke-width="0.9"/>
+                <path d="M49,38 Q47,43 44,44 Q42,44 41,42" fill="none" stroke="#333" stroke-width="0.9"/>
+                <!-- 배꼽 -->
+                <circle cx="40" cy="58" r="1.2" fill="#555"/>
+                <!-- 골반 -->
+                <path d="M32,65 Q30,68 29,72 Q29,76 32,78 Q36,80 40,80 Q44,80 48,78 Q51,76 51,72 Q50,68 48,65" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 허벅지 -->
+                <path d="M32,78 Q30,84 29,90 Q28,97 28,104 Q28,110 29,116 Q30,120 31,122" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M48,78 Q50,84 51,90 Q52,97 52,104 Q52,110 51,116 Q50,120 49,122" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 무릎 -->
+                <path d="M29,120 Q28,124 28,128 Q29,131 31,132 Q33,132 34,130 Q35,127 35,123" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M51,120 Q52,124 52,128 Q51,131 49,132 Q47,132 46,130 Q45,127 45,123" fill="none" stroke="#333" stroke-width="1.1"/>
+                <!-- 정강이 -->
+                <path d="M31,132 Q30,138 30,144 Q30,150 31,155 Q32,158 34,159 Q36,159 37,157 Q37,153 36,148 Q35,142 34,135" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M49,132 Q50,138 50,144 Q50,150 49,155 Q48,158 46,159 Q44,159 43,157 Q43,153 44,148 Q45,142 46,135" fill="none" stroke="#333" stroke-width="1.1"/>
+                <!-- 발 -->
+                <path d="M31,155 Q29,158 28,161 Q29,163 32,163 Q35,163 36,160 Q36,158 35,156" fill="none" stroke="#333" stroke-width="1"/>
+                <path d="M49,155 Q51,158 52,161 Q51,163 48,163 Q45,163 44,160 Q44,158 45,156" fill="none" stroke="#333" stroke-width="1"/>
+              </svg>
+              <div class="bmaplbl">앞면 (왼쪽)</div>
+            </div>
+
+            <!-- 뒷면 -->
+            <div class="bmap-it">
+              <svg id="bmB" viewBox="0 0 80 165" onclick="bmClick(event,'B')" style="background:#fff;">
+                <!-- 머리 -->
+                <ellipse cx="40" cy="10" rx="9" ry="10" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 목 -->
+                <path d="M36,20 Q36,24 36,26 M44,20 Q44,24 44,26" fill="none" stroke="#333" stroke-width="1.1"/>
+                <!-- 어깨~팔 왼쪽 -->
+                <path d="M27,26 Q22,27 19,30 Q17,34 17,39 Q17,45 19,49 Q21,52 24,52 Q26,51 27,48 Q27,42 27,35" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M24,52 Q22,57 22,63 Q22,67 23,70" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M23,70 Q21,73 21,76 Q22,78 24,78 Q25,76 25,73" fill="none" stroke="#333" stroke-width="1"/>
+                <!-- 어깨~팔 오른쪽 -->
+                <path d="M53,26 Q58,27 61,30 Q63,34 63,39 Q63,45 61,49 Q59,52 56,52 Q54,51 53,48 Q53,42 53,35" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M56,52 Q58,57 58,63 Q58,67 57,70" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M57,70 Q59,73 59,76 Q58,78 56,78 Q55,76 55,73" fill="none" stroke="#333" stroke-width="1"/>
+                <!-- 몸통 윤곽 (뒷면) -->
+                <path d="M27,26 Q26,30 26,35 Q26,42 27,49 Q28,54 29,58 Q30,62 32,65 Q36,68 40,68 Q44,68 48,65 Q50,62 51,58 Q52,54 53,49 Q54,42 54,35 Q54,30 53,26" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 척추선 -->
+                <path d="M40,24 Q40,30 40,38 Q40,48 40,58 Q40,63 40,66" fill="none" stroke="#666" stroke-width="0.8" stroke-dasharray="2,2"/>
+                <!-- 견갑골 -->
+                <path d="M31,32 Q33,38 35,40 Q38,42 40,41" fill="none" stroke="#555" stroke-width="1"/>
+                <path d="M49,32 Q47,38 45,40 Q42,42 40,41" fill="none" stroke="#555" stroke-width="1"/>
+                <!-- 등 근육선 -->
+                <path d="M30,28 Q32,30 33,33 M50,28 Q48,30 47,33" fill="none" stroke="#666" stroke-width="0.7"/>
+                <!-- 골반 -->
+                <path d="M32,65 Q30,68 29,72 Q29,76 32,78 Q36,80 40,80 Q44,80 48,78 Q51,76 51,72 Q50,68 48,65" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 허벅지 -->
+                <path d="M32,78 Q30,84 29,90 Q28,97 28,104 Q28,110 29,116 Q30,120 31,122" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M48,78 Q50,84 51,90 Q52,97 52,104 Q52,110 51,116 Q50,120 49,122" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 무릎 -->
+                <path d="M29,120 Q28,124 28,128 Q29,131 31,132 Q33,132 34,130 Q35,127 35,123" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M51,120 Q52,124 52,128 Q51,131 49,132 Q47,132 46,130 Q45,127 45,123" fill="none" stroke="#333" stroke-width="1.1"/>
+                <!-- 종아리 -->
+                <path d="M31,132 Q30,138 30,145 Q30,151 31,156 Q32,159 34,159 Q36,158 37,155 Q36,148 35,142 Q34,136 34,132" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M49,132 Q50,138 50,145 Q50,151 49,156 Q48,159 46,159 Q44,158 43,155 Q44,148 45,142 Q46,136 46,132" fill="none" stroke="#333" stroke-width="1.1"/>
+                <!-- 발 -->
+                <path d="M31,156 Q29,159 29,162 Q30,164 33,164 Q36,163 36,160 Q36,157 35,155" fill="none" stroke="#333" stroke-width="1"/>
+                <path d="M49,156 Q51,159 51,162 Q50,164 47,164 Q44,163 44,160 Q44,157 45,155" fill="none" stroke="#333" stroke-width="1"/>
+              </svg>
+              <div class="bmaplbl">뒷면 (오른쪽)</div>
+            </div>
+
+            <!-- 좌측면 -->
+            <div class="bmap-it">
+              <svg id="bmSL" viewBox="0 0 60 165" onclick="bmClick(event,'SL')" style="background:#fff;">
+                <!-- 머리 -->
+                <ellipse cx="30" cy="10" rx="8" ry="10" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 목 -->
+                <path d="M27,19 Q27,23 27,26 M33,19 Q33,23 33,26" fill="none" stroke="#333" stroke-width="1"/>
+                <!-- 뒤쪽 팔 (왼쪽면에서 보이는 오른팔 - 몸 뒤로) -->
+                <path d="M27,28 Q23,30 21,35 Q20,40 21,45 Q22,49 24,50" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M24,50 Q22,55 22,60 Q22,64 23,67" fill="none" stroke="#333" stroke-width="1"/>
+                <!-- 몸통 앞면 -->
+                <path d="M33,26 Q36,28 37,33 Q37,40 36,48 Q35,54 34,58 Q33,62 32,65" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 몸통 뒷면 -->
+                <path d="M27,26 Q24,28 23,33 Q22,40 23,48 Q24,54 25,58 Q26,62 28,65" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- S자 척추 라인 -->
+                <path d="M27,26 Q26,32 27,38 Q28,44 27,50 Q26,56 27,62 Q28,65 28,65" fill="none" stroke="#666" stroke-width="0.7" stroke-dasharray="1.5,2"/>
+                <!-- 골반 -->
+                <path d="M28,65 Q26,68 25,72 Q25,76 27,78 Q29,80 31,80 Q33,80 35,78 Q36,75 36,71 Q35,67 32,65" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 허벅지 -->
+                <path d="M27,78 Q25,84 24,92 Q23,100 23,108 Q24,114 25,120" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M35,78 Q37,84 37,92 Q37,100 36,108 Q35,114 35,120" fill="none" stroke="#333" stroke-width="1.1"/>
+                <!-- 무릎 -->
+                <path d="M25,120 Q24,124 24,128 Q25,131 27,132 Q29,132 30,130 Q31,127 31,122" fill="none" stroke="#333" stroke-width="1.1"/>
+                <!-- 종아리 -->
+                <path d="M27,132 Q25,138 25,145 Q25,152 27,157 Q28,160 30,160 Q32,159 32,155 Q31,148 30,140 Q29,135 29,132" fill="none" stroke="#333" stroke-width="1.1"/>
+                <!-- 발 -->
+                <path d="M27,157 Q24,160 23,163 Q24,165 27,165 Q31,164 32,161 Q32,158 30,156" fill="none" stroke="#333" stroke-width="1"/>
+              </svg>
+              <div class="bmaplbl">좌측면</div>
+            </div>
+
+            <!-- 우측면 (PDF: 팔이 위로 올라간 자세) -->
+            <div class="bmap-it">
+              <svg id="bmSR" viewBox="0 0 60 165" onclick="bmClick(event,'SR')" style="background:#fff;">
+                <!-- 머리 -->
+                <ellipse cx="30" cy="10" rx="8" ry="10" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 목 -->
+                <path d="M27,19 Q27,23 27,26 M33,19 Q33,23 33,26" fill="none" stroke="#333" stroke-width="1"/>
+                <!-- 팔 위로 올린 자세 (PDF 우측면 특징) -->
+                <path d="M33,26 Q36,22 38,17 Q40,12 39,8 Q38,5 36,5 Q34,6 33,10 Q32,14 32,19" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 아래팔 (위로 올린 팔) -->
+                <path d="M38,17 Q41,13 43,9 Q44,6 43,4 Q42,3 40,4 Q38,6 38,10" fill="none" stroke="#333" stroke-width="1.1"/>
+                <!-- 뒤쪽 팔 -->
+                <path d="M27,28 Q23,30 21,35 Q20,40 21,46 Q22,50 25,51" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M25,51 Q23,56 23,61 Q23,65 24,68" fill="none" stroke="#333" stroke-width="1"/>
+                <!-- 몸통 앞면 (우측) -->
+                <path d="M33,26 Q36,29 37,34 Q37,42 36,50 Q35,56 33,62 Q32,65 32,67" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 몸통 뒷면 (우측) -->
+                <path d="M27,26 Q24,29 23,34 Q22,42 23,50 Q24,56 26,62 Q27,65 28,67" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 골반 -->
+                <path d="M28,67 Q26,70 25,74 Q25,78 27,80 Q29,82 31,82 Q33,82 35,80 Q36,77 36,73 Q35,69 32,67" fill="none" stroke="#333" stroke-width="1.2"/>
+                <!-- 허벅지 -->
+                <path d="M27,80 Q25,86 24,94 Q23,102 23,110 Q24,116 25,122" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M35,80 Q37,86 37,94 Q37,102 36,110 Q35,116 35,122" fill="none" stroke="#333" stroke-width="1.1"/>
+                <!-- 무릎 -->
+                <path d="M25,122 Q24,126 24,130 Q25,133 27,134 Q29,134 30,132 Q31,129 31,124" fill="none" stroke="#333" stroke-width="1.1"/>
+                <!-- 종아리 -->
+                <path d="M27,134 Q25,140 25,147 Q25,154 27,159 Q28,162 30,162 Q32,161 32,157 Q31,150 30,142 Q29,137 29,134" fill="none" stroke="#333" stroke-width="1.1"/>
+                <!-- 발 -->
+                <path d="M27,159 Q24,162 23,165 Q24,167 27,167 Q31,166 32,163 Q32,160 30,158" fill="none" stroke="#333" stroke-width="1"/>
+              </svg>
+              <div class="bmaplbl">우측면</div>
+            </div>
+
+          </div>
+          <div style="font-size:10px;color:var(--g600);text-align:center;margin:6px 0">그림 클릭 → 통증 위치 표시 / 재클릭 → 제거</div>
+          <div class="cflbl" style="margin-bottom:5px">VAS 통증 강도 (0=없음 / 10=최고)</div>
+          <div class="vas-row">
+            <span style="font-size:10px;color:var(--g600)">0</span>
+            <input type="range" class="vassl" id="cfVas" min="0" max="10" value="0" oninput="document.getElementById('vasV').textContent=this.value">
+            <span style="font-size:10px;color:var(--g600)">10</span>
+            <div class="vasv" id="vasV">0</div>
+          </div>
+        </div>
+
+        <!-- 치료사 메모 -->
+        <div class="cf-g"><div class="cflbl">치료사 메모</div><textarea class="cfta" id="cfMemo" style="min-height:70px" placeholder="치료 계획, 특이사항, 주요 호소 등"></textarea></div>
+      </div>
+    </div>
+
+    <!-- 펜 입력 -->
+    <div id="chPen" style="display:none">
+
+      <!-- 상단 툴바: 펜/색상만 -->
+      <div class="pen-tb">
+        <button class="ptb-btn on" id="pDraw" onclick="setPM('draw')">✏️ 펜</button>
+        <div class="psz-wrap"><span>굵기</span><input type="range" class="psz" id="pSz" min="1" max="20" value="2" oninput="document.getElementById('pSzV').textContent=this.value"><span id="pSzV">2</span></div>
+        <div class="cdots" id="cDots"></div>
+      </div>
+
+      <!-- 수기 폼 영역 -->
+      <div style="padding:10px 12px;background:var(--g100);border-bottom:1px solid var(--g200);">
+
+        <!-- 환자 정보 표시 -->
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:7px 10px;background:#fff;border-radius:7px;border:1px solid var(--g200);font-size:11px;">
+          <span id="penPatInfo" style="font-weight:700;color:var(--navy)"></span>
+          <span id="penVisitInfo" style="color:var(--teal)"></span>
+        </div>
+
+        <!-- 바디맵 4방향 (클릭 가능) -->
+        <div style="background:#fff;border-radius:8px;border:1px solid var(--g200);padding:10px;margin-bottom:8px;">
+          <div style="font-size:11px;font-weight:700;color:var(--navy);margin-bottom:6px;">🗺 아픈 부위 체크 <span style="font-size:9px;color:var(--g400);font-weight:400">(클릭→표시 / 재클릭→제거)</span></div>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+              <svg id="penBmF" viewBox="0 0 80 165" style="width:72px;height:148px;cursor:crosshair;border:1px solid var(--g200);border-radius:5px;background:#fff;" onclick="penBmClick(event,'F')">
+                <ellipse cx="40" cy="10" rx="9" ry="10" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M36,20 Q36,24 36,26 M44,20 Q44,24 44,26" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M27,26 Q22,27 19,30 Q17,34 17,39 Q17,45 19,49 Q21,52 24,52 Q26,51 27,48 Q27,42 27,35" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M24,52 Q22,57 22,63 Q22,67 23,70 Q21,73 21,76 Q22,78 24,78 Q25,76 25,73 Q24,70 23,67" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M53,26 Q58,27 61,30 Q63,34 63,39 Q63,45 61,49 Q59,52 56,52 Q54,51 53,48 Q53,42 53,35" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M56,52 Q58,57 58,63 Q58,67 57,70 Q59,73 59,76 Q58,78 56,78 Q55,76 55,73 Q56,70 57,67" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M27,26 Q26,30 26,35 Q26,42 27,49 Q28,54 29,58 Q30,62 32,65 Q36,68 40,68 Q44,68 48,65 Q50,62 51,58 Q52,54 53,49 Q54,42 54,35 Q54,30 53,26" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M32,26 Q36,28 40,28 Q44,28 48,26" fill="none" stroke="#333" stroke-width="0.8"/>
+                <path d="M31,38 Q33,43 36,44 Q38,44 39,42 M49,38 Q47,43 44,44 Q42,44 41,42" fill="none" stroke="#333" stroke-width="0.9"/>
+                <circle cx="40" cy="58" r="1.2" fill="#555"/>
+                <path d="M32,65 Q30,68 29,72 Q29,76 32,78 Q36,80 40,80 Q44,80 48,78 Q51,76 51,72 Q50,68 48,65" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M32,78 Q30,84 29,90 Q28,97 28,104 Q28,110 29,116 Q30,120 31,122" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M48,78 Q50,84 51,90 Q52,97 52,104 Q52,110 51,116 Q50,120 49,122" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M29,120 Q28,124 28,128 Q29,131 31,132 Q33,132 34,130 Q35,127 35,123" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M51,120 Q52,124 52,128 Q51,131 49,132 Q47,132 46,130 Q45,127 45,123" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M31,132 Q30,138 30,145 Q30,151 31,156 Q32,159 34,159 Q36,158 37,155 Q36,148 35,142 Q34,136 34,132" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M49,132 Q50,138 50,145 Q50,151 49,156 Q48,159 46,159 Q44,158 43,155 Q44,148 45,142 Q46,136 46,132" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M31,156 Q29,159 28,162 Q29,164 32,164 Q35,163 36,160 Q36,157 35,155" fill="none" stroke="#333" stroke-width="1"/>
+                <path d="M49,156 Q51,159 52,162 Q51,164 48,164 Q45,163 44,160 Q44,157 45,155" fill="none" stroke="#333" stroke-width="1"/>
+              </svg>
+              <span style="font-size:9px;color:var(--g600)">앞면</span>
+            </div>
+
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+              <svg id="penBmB" viewBox="0 0 80 165" style="width:72px;height:148px;cursor:crosshair;border:1px solid var(--g200);border-radius:5px;background:#fff;" onclick="penBmClick(event,'B')">
+                <ellipse cx="40" cy="10" rx="9" ry="10" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M36,20 Q36,24 36,26 M44,20 Q44,24 44,26" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M27,26 Q22,27 19,30 Q17,34 17,39 Q17,45 19,49 Q21,52 24,52 Q26,51 27,48 Q27,42 27,35" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M24,52 Q22,57 22,63 Q22,67 23,70 Q21,73 21,76 Q22,78 24,78 Q25,76 25,73" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M53,26 Q58,27 61,30 Q63,34 63,39 Q63,45 61,49 Q59,52 56,52 Q54,51 53,48 Q53,42 53,35" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M56,52 Q58,57 58,63 Q58,67 57,70 Q59,73 59,76 Q58,78 56,78 Q55,76 55,73" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M27,26 Q26,30 26,35 Q26,42 27,49 Q28,54 29,58 Q30,62 32,65 Q36,68 40,68 Q44,68 48,65 Q50,62 51,58 Q52,54 53,49 Q54,42 54,35 Q54,30 53,26" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M40,24 Q40,32 40,42 Q40,52 40,62 Q40,65 40,68" fill="none" stroke="#666" stroke-width="0.8" stroke-dasharray="2,2"/>
+                <path d="M31,32 Q33,38 35,40 Q38,42 40,41 M49,32 Q47,38 45,40 Q42,42 40,41" fill="none" stroke="#555" stroke-width="1"/>
+                <path d="M30,28 Q32,30 33,33 M50,28 Q48,30 47,33" fill="none" stroke="#666" stroke-width="0.7"/>
+                <path d="M32,65 Q30,68 29,72 Q29,76 32,78 Q36,80 40,80 Q44,80 48,78 Q51,76 51,72 Q50,68 48,65" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M32,78 Q30,84 29,90 Q28,97 28,104 Q28,110 29,116 Q30,120 31,122" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M48,78 Q50,84 51,90 Q52,97 52,104 Q52,110 51,116 Q50,120 49,122" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M29,120 Q28,124 28,128 Q29,131 31,132 Q33,132 34,130 Q35,127 35,123" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M51,120 Q52,124 52,128 Q51,131 49,132 Q47,132 46,130 Q45,127 45,123" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M31,132 Q30,138 30,145 Q30,152 31,157 Q32,160 34,160 Q36,159 37,156 Q36,149 35,142 Q34,136 34,132" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M49,132 Q50,138 50,145 Q50,152 49,157 Q48,160 46,160 Q44,159 43,156 Q44,149 45,142 Q46,136 46,132" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M31,157 Q29,160 29,163 Q30,165 33,165 Q36,164 37,161 Q36,158 35,156" fill="none" stroke="#333" stroke-width="1"/>
+                <path d="M49,157 Q51,160 51,163 Q50,165 47,165 Q44,164 43,161 Q44,158 45,156" fill="none" stroke="#333" stroke-width="1"/>
+              </svg>
+              <span style="font-size:9px;color:var(--g600)">뒷면</span>
+            </div>
+
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+              <svg id="penBmSL" viewBox="0 0 60 165" style="width:54px;height:148px;cursor:crosshair;border:1px solid var(--g200);border-radius:5px;background:#fff;" onclick="penBmClick(event,'SL')">
+                <ellipse cx="30" cy="10" rx="8" ry="10" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M27,19 Q27,23 27,26 M33,19 Q33,23 33,26" fill="none" stroke="#333" stroke-width="1"/>
+                <path d="M27,28 Q23,30 21,35 Q20,40 21,45 Q22,49 24,50 Q22,55 22,60 Q22,64 23,67" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M33,26 Q36,28 37,33 Q37,40 36,48 Q35,54 34,58 Q33,62 32,65" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M27,26 Q24,28 23,33 Q22,40 23,48 Q24,54 25,58 Q26,62 28,65" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M27,26 Q26,32 27,38 Q28,44 27,50 Q26,56 27,62 Q28,65 28,65" fill="none" stroke="#666" stroke-width="0.7" stroke-dasharray="1.5,2"/>
+                <path d="M28,65 Q26,68 25,72 Q25,76 27,78 Q29,80 31,80 Q33,80 35,78 Q36,75 36,71 Q35,67 32,65" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M27,78 Q25,84 24,92 Q23,100 23,108 Q24,114 25,120" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M35,78 Q37,84 37,92 Q37,100 36,108 Q35,114 35,120" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M25,120 Q24,124 24,128 Q25,131 27,132 Q29,132 30,130 Q31,127 31,122" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M27,132 Q25,138 25,145 Q25,152 27,157 Q28,160 30,160 Q32,159 32,155 Q31,148 30,140 Q29,135 29,132" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M27,157 Q24,160 23,163 Q24,165 27,165 Q31,164 32,161 Q32,158 30,156" fill="none" stroke="#333" stroke-width="1"/>
+              </svg>
+              <span style="font-size:9px;color:var(--g600)">좌측면</span>
+            </div>
+
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+              <svg id="penBmSR" viewBox="0 0 60 165" style="width:54px;height:148px;cursor:crosshair;border:1px solid var(--g200);border-radius:5px;background:#fff;" onclick="penBmClick(event,'SR')">
+                <ellipse cx="30" cy="10" rx="8" ry="10" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M27,19 Q27,23 27,26 M33,19 Q33,23 33,26" fill="none" stroke="#333" stroke-width="1"/>
+                <path d="M33,26 Q36,22 38,17 Q40,12 39,8 Q38,5 36,5 Q34,6 33,10 Q32,14 32,19" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M38,17 Q41,13 43,9 Q44,6 43,4 Q41,3 39,5 Q37,8 37,12" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M27,28 Q23,30 21,35 Q20,40 21,46 Q22,50 25,51 Q23,56 23,62 Q23,65 24,68" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M33,26 Q36,29 37,34 Q37,42 36,50 Q35,56 33,62 Q32,65 32,67" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M27,26 Q24,29 23,34 Q22,42 23,50 Q24,56 26,62 Q27,65 28,67" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M28,67 Q26,70 25,74 Q25,78 27,80 Q29,82 31,82 Q33,82 35,80 Q36,77 36,73 Q35,69 32,67" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M27,80 Q25,86 24,94 Q23,102 23,110 Q24,116 25,122" fill="none" stroke="#333" stroke-width="1.2"/>
+                <path d="M35,80 Q37,86 37,94 Q37,102 36,110 Q35,116 35,122" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M25,122 Q24,126 24,130 Q25,133 27,134 Q29,134 30,132 Q31,129 31,124" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M27,134 Q25,140 25,147 Q25,154 27,159 Q28,162 30,162 Q32,161 32,157 Q31,150 30,142 Q29,137 29,134" fill="none" stroke="#333" stroke-width="1.1"/>
+                <path d="M27,159 Q24,162 23,165 Q24,167 27,167 Q31,166 32,163 Q32,160 30,158" fill="none" stroke="#333" stroke-width="1"/>
+              </svg>
+              <span style="font-size:9px;color:var(--g600)">우측면</span>
+            </div>
+
+          </div>
+
+          <!-- VAS -->
+          <div style="margin-top:10px;">
+            <div style="font-size:10px;font-weight:700;color:var(--navy);margin-bottom:4px;">VAS 통증 강도 <span style="font-weight:400;color:var(--g400)">(0=없음 / 10=최고)</span></div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:10px;color:var(--g600)">0</span>
+              <input type="range" style="flex:1;accent-color:var(--teal);" id="penVas" min="0" max="10" value="0" oninput="document.getElementById('penVasV').textContent=this.value">
+              <span style="font-size:10px;color:var(--g600)">10</span>
+              <div style="width:26px;text-align:center;font-size:14px;font-weight:700;color:var(--navy);" id="penVasV">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 호소내용 -->
+        <div style="background:#fff;border-radius:8px;border:1px solid var(--g200);padding:10px;margin-bottom:8px;">
+          <div style="font-size:11px;font-weight:700;color:var(--navy);margin-bottom:6px;">호소 내용</div>
+          <div style="margin-bottom:6px;">
+            <div style="font-size:10px;font-weight:700;color:var(--navy);margin-bottom:3px;">어떤 자세/동작에서 통증이 발생하나요?</div>
+            <textarea id="penAggr" style="width:100%;border:1.5px solid var(--g200);border-radius:6px;padding:6px 8px;font-family:inherit;font-size:11px;resize:vertical;min-height:44px;" placeholder="특정 자세, 동작 입력"></textarea>
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--navy);margin-bottom:3px;">그 외 불편한 부분</div>
+            <textarea id="penOther" style="width:100%;border:1.5px solid var(--g200);border-radius:6px;padding:6px 8px;font-family:inherit;font-size:11px;resize:vertical;min-height:44px;" placeholder="기타 불편 사항 입력"></textarea>
+          </div>
+        </div>
+
+        <!-- 치료사 메모 -->
+        <div style="background:#fff;border-radius:8px;border:1px solid var(--g200);padding:10px;margin-bottom:8px;">
+          <div style="font-size:11px;font-weight:700;color:var(--navy);margin-bottom:6px;">치료사 메모</div>
+          <textarea id="penMemo" style="width:100%;border:1.5px solid var(--g200);border-radius:6px;padding:6px 8px;font-family:inherit;font-size:11px;resize:vertical;min-height:56px;" placeholder="치료 계획, 특이사항 등"></textarea>
+        </div>
+
+      </div>
+
+      <!-- 자유 필기 공간 헤더 + 지우개 툴바 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px 4px;flex-wrap:wrap;gap:6px;">
+        <div style="font-size:11px;font-weight:700;color:var(--navy);">✏️ 자유 필기 공간</div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <button class="ptb-btn" id="pErase" onclick="setPM('erase')">🧹 지우개</button>
+          <button class="ptb-btn" onclick="undoCv()">↩ 되돌리기</button>
+          <button class="ptb-btn" onclick="clearCv()">🗑 초기화</button>
+        </div>
+      </div>
+
+      <!-- 2레이어 캔버스: bg(PDF) + draw(필기) -->
+      <div class="pcwrap" id="pcWrap" style="position:relative;">
+        <canvas id="bgCv"  style="position:absolute;top:0;left:0;pointer-events:none;"></canvas>
+        <canvas id="penCv" style="position:absolute;top:0;left:0;background:transparent;"></canvas>
+        <div id="pcSpacer"></div>
+      </div>
+      <div class="phint">손가락·S펜·스타일러스로 직접 기록 | 압력 감지 지원</div>
+    </div>
+
+    <div class="cacts">
+      <button class="ca-cl" onclick="closeChart()">닫기</button>
+      <button class="ca-pr" onclick="printChart()">🖨 출력</button>
+      <button class="ca-sv" onclick="saveChart()">💾 저장</button>
+    </div>
+  </div>
+</div>
+<script>
+// ══════════════════════════════════════════════
+// 단가 / 기간 설정
+// ══════════════════════════════════════════════
+// 2026년 6월까지 구단가 (1타임 70000, 2타임 140000)
+// 2026년 7월부터 신단가 (1타임 43800, 2타임 87600)
+const LEGACY_CUTOFF = new Date(2026, 6, 1); // 2026-07-01 (이 날부터 신단가)
+const PRICE_LEGACY = { s1: 70000, s2: 140000 };
+const PRICE_NEW    = { s1: 43800, s2: 87600  };
+const MY_RATE = 0.20;
+
+function getPriceForDate(dateObj) {
+  return dateObj < LEGACY_CUTOFF ? PRICE_LEGACY : PRICE_NEW;
+}
+function isLegacyDate(dateObj) { return dateObj < LEGACY_CUTOFF; }
+
+// ══════════════════════════════════════════════
+// 데이터 마이그레이션 (기존 dochyo_v2 → v3)
+// ══════════════════════════════════════════════
+function migrate() {
+  // v2 → v3: 슬롯값이 string이면 name만 있는 레거시
+  const v2 = localStorage.getItem('dochyo_v2');
+  if (v2 && !localStorage.getItem('dochyo_v3_migrated')) {
+    try {
+      const old = JSON.parse(v2);
+      const pts = loadPts();
+      const sched = {};
+      for (const dk of Object.keys(old)) {
+        sched[dk] = {};
+        for (const si of Object.keys(old[dk])) {
+          const v = old[dk][si];
+          if (!v) continue;
+          if (typeof v === 'string') {
+            // 기존 string → 환자 등록
+            const pid = regPt(v, '', v2.firstDate || dk);
+            sched[dk][si] = { pid, name: v };
+          } else if (typeof v === 'object' && v.name) {
+            const pid = v.pid || regPt(v.name, '', dk);
+            sched[dk][si] = { pid, name: v.name, double: v.double || false };
+          }
+        }
+      }
+      sv('dochyo_v3', sched);
+      localStorage.setItem('dochyo_v3_migrated', '1');
+    } catch(e) { console.warn('Migration failed', e); }
+  }
+  // dochyo_schedule (구버전) 마이그레이션
+  const old0 = localStorage.getItem('dochyo_schedule');
+  if (old0 && !localStorage.getItem('dochyo_v3_migrated0')) {
+    try {
+      const old = JSON.parse(old0);
+      const sched = getSched();
+      for (const dk of Object.keys(old)) {
+        if (!sched[dk]) sched[dk] = {};
+        for (const si of Object.keys(old[dk])) {
+          if (sched[dk][si]) continue; // 이미 있으면 스킵
+          const v = old[dk][si];
+          if (!v) continue;
+          if (typeof v === 'string') {
+            const pid = regPt(v, '', dk);
+            sched[dk][si] = { pid, name: v };
+          }
+        }
+      }
+      sv('dochyo_v3', sched);
+      localStorage.setItem('dochyo_v3_migrated0', '1');
+    } catch(e) {}
+  }
+}
+
+// ══════════════════════════════════════════════
+// 스토리지 헬퍼
+// ══════════════════════════════════════════════
+function ld(k) { try { return JSON.parse(localStorage.getItem(k)||'null')||{}; } catch { return {}; } }
+function sv(k,v) { localStorage.setItem(k, JSON.stringify(v)); }
+function getSched() { return ld('dochyo_v3'); }
+function saveSched(s) { sv('dochyo_v3', s); }
+function loadPts() { return ld('dochyo_pts'); }
+function savePts(p) { sv('dochyo_pts', p); }
+function loadCharts() { return ld('dochyo_chrt'); }
+function saveCharts(c) { sv('dochyo_chrt', c); }
+function loadPen() { return ld('dochyo_pen'); }
+function savePen(p) { sv('dochyo_pen', p); }
+
+// ══════════════════════════════════════════════
+// 환자 레지스트리
+// ══════════════════════════════════════════════
+function regPt(name, uid, firstDate) {
+  const pts = loadPts();
+  // uid: 생년월일 or 전화 끝4자리
+  const pid = `${name}_${uid||''}_${Date.now()}`;
+  const same = Object.values(pts).filter(p => p.name === name);
+  const seq = same.length + 1;
+  pts[pid] = { name, uid: uid||'', seq, firstDate: firstDate || dkStr(new Date()) };
+  savePts(pts);
+  return pid;
+}
+
+function getPtsByName(name) {
+  const pts = loadPts();
+  return Object.entries(pts)
+    .filter(([,p]) => p.name === name)
+    .map(([pid,p]) => ({ pid, ...p }))
+    .sort((a,b) => a.seq - b.seq);
+}
+
+function getPt(pid) { return loadPts()[pid] || null; }
+
+// ══════════════════════════════════════════════
+// 타임슬롯
+// ══════════════════════════════════════════════
+const TS = [];
+for (let h=9; h<=12; h++) for (let m of [0,30]) { if(h===12&&m===30)break; TS.push({label:`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`,lunch:false}); }
+TS.push({label:'점심',lunch:true});
+for (let h=14; h<=19; h++) for (let m of [0,30]) { if(h===19&&m===30)break; TS.push({label:`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`,lunch:false}); }
+
+// ══════════════════════════════════════════════
+// 날짜 유틸
+// ══════════════════════════════════════════════
+const DAYS = ['일','월','화','수','목','금','토'];
+function dkStr(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function dkDate(s) { const [y,m,d]=s.split('-'); return new Date(+y,+m-1,+d); }
+function getMonday() { const d=new Date(),day=d.getDay(); d.setDate(d.getDate()+(day===0?-6:1-day)); d.setHours(0,0,0,0); return d; }
+function getWeekDates(mon) { const a=[]; for(let i=0;i<6;i++){const d=new Date(mon);d.setDate(d.getDate()+i);a.push(d);} return a; }
+
+// ══════════════════════════════════════════════
+// 초진 판별 (이 날짜/슬롯 이전에 다른 예약이 없으면 초진)
+// ══════════════════════════════════════════════
+function isNewPatient(pid, sched, curDk, curSi) {
+  for (const dk of Object.keys(sched)) {
+    const dayD = sched[dk];
+    for (const si of Object.keys(dayD)) {
+      if (dk === curDk && parseInt(si) === parseInt(curSi)) continue;
+      const v = dayD[si];
+      if (v && v.pid === pid) return false;
+    }
+  }
+  return true;
+}
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let curMon = getMonday();
+let pendSlot = null; // {dk, si}
+let selPid = null;
+let btType = 1;
+let curChPid = null;
+let chMode = 'digital';
+
+// ══════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════
+function showTab(name, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='wstats') renderWS();
+  if(name==='mstats') renderMS();
+  if(name==='revenue') renderRV();
+}
+
+// ══════════════════════════════════════════════
+// 주간 스케줄 렌더
+// ══════════════════════════════════════════════
+function changeWeek(d) { curMon=new Date(curMon); curMon.setDate(curMon.getDate()+d*7); renderSched(); }
+function goToday() { curMon=getMonday(); renderSched(); }
+
+function renderSched() {
+  const dates = getWeekDates(curMon);
+  const sched = getSched();
+  const todayK = dkStr(new Date());
+  const s=dates[0], e=dates[5];
+  document.getElementById('weekLbl').textContent = `${s.getFullYear()}년 ${s.getMonth()+1}월 ${s.getDate()}일 ~ ${e.getMonth()+1}월 ${e.getDate()}일`;
+  document.getElementById('hdrYr').textContent = `${s.getFullYear()}년`;
+
+  const head = document.getElementById('schedH');
+  head.innerHTML = '<tr><th class="tc">시간</th>' + dates.map((d,i) => {
+    const isSat=i===5, isToday=dkStr(d)===todayK;
+    return `<th class="${isSat?'sat':''}" style="${isToday?'background:var(--gold)':''}">${DAYS[d.getDay()]} ${d.getDate()}</th>`;
+  }).join('') + '</tr>';
+
+  const tbody = document.getElementById('schedB');
+  tbody.innerHTML = '';
+  TS.forEach((slot, si) => {
+    if (slot.lunch) {
+      const tr = document.createElement('tr');
+      tr.style.height='50px';
+      const tc=document.createElement('td'); tc.className='ln-lbl tm-cell';
+      tc.innerHTML='점심<br><span style="font-size:8px;opacity:.7">12:30~14:00</span>'; tr.appendChild(tc);
+      dates.forEach(()=>{ const td=document.createElement('td'); td.className='ln-cell'; td.textContent='🍱 점심시간  12:30–14:00'; tr.appendChild(td); });
+      tbody.appendChild(tr); return;
+    }
+    const tr = document.createElement('tr');
+    const tc = document.createElement('td'); tc.className='tm-cell'; tc.textContent=slot.label; tr.appendChild(tc);
+    dates.forEach((d, di) => {
+      const td = document.createElement('td');
+      const dk = dkStr(d), isSat=di===5;
+      const dayD = sched[dk]||{};
+      const val = dayD[si];
+      const prevVal = si>0 ? dayD[si-1] : null;
+      const prevDbl = prevVal && typeof prevVal==='object' && prevVal.double;
+      const thisDbl = val && typeof val==='object' && val.double;
+      const btn = document.createElement('button');
+
+      if (prevDbl && prevVal.name) {
+        btn.className = isSat ? 'slot-btn dbl-b' : 'slot-btn dbl-b';
+        btn.textContent = '└ ' + prevVal.name;
+        btn.onclick = ()=>openMo(dk, si-1, TS[si-1].label);
+      } else if (thisDbl) {
+        const isNew = isNewPatient(val.pid, sched, dk, si);
+        const pt = getPt(val.pid)||{};
+        const seqTag = pt.seq>1 ? `<span class="nbadge">#${pt.seq}</span>` : '';
+        const visitDates = getVisitDates(val.pid, sched);
+        const vIdx = visitDates.indexOf(dk);
+        const visitTag = vIdx>=0 ? `<span class="nbadge">${vIdx+1}회</span>` : '';
+        btn.className = isNew ? 'slot-btn dbl-t-new' : 'slot-btn dbl-t';
+        btn.innerHTML = `<span class="si"><span class="sn">⏱⏱ ${val.name}${seqTag}</span>${visitTag}${isNew?'<span class="nbadge">🆕</span>':''}<span class="cico">📋</span></span>`;
+        btn.onclick = ()=>openMo(dk, si, slot.label);
+        btn.querySelector('.cico').onclick = e=>{ e.stopPropagation(); openChart(val.pid); };
+      } else if (val && val.name) {
+        const isNew = isNewPatient(val.pid, sched, dk, si);
+        const pt = getPt(val.pid)||{};
+        const seqTag = pt.seq>1 ? `<span class="nbadge">#${pt.seq}</span>` : '';
+        // 이 날짜가 몇 번째 방문인지 계산
+        const visitDates = getVisitDates(val.pid, sched);
+        const vIdx = visitDates.indexOf(dk);
+        const visitTag = vIdx>=0 ? `<span class="nbadge">${vIdx+1}회</span>` : '';
+        btn.className = isNew ? (isSat?'slot-btn sat-fn':'slot-btn fill-new') : (isSat?'slot-btn sat-f':'slot-btn fill');
+        btn.innerHTML = `<span class="si"><span class="sn">${val.name}${seqTag}</span>${visitTag}${isNew?'<span class="nbadge">🆕</span>':''}<span class="cico">📋</span></span>`;
+        btn.onclick = ()=>openMo(dk, si, slot.label);
+        btn.querySelector('.cico').onclick = e=>{ e.stopPropagation(); openChart(val.pid); };
+      } else {
+        btn.className='slot-btn eplus'; btn.textContent='+';
+        btn.onclick=()=>openMo(dk, si, slot.label);
+      }
+      td.appendChild(btn); tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+// ══════════════════════════════════════════════
+// 예약 모달
+// ══════════════════════════════════════════════
+function setBT(t) {
+  btType=t;
+  document.getElementById('tb1').className='tb'+(t===1?' on':'');
+  document.getElementById('tb2').className='tb'+(t===2?' on d2':'');
+  document.getElementById('d2n').style.display=t===2?'block':'none';
+}
+
+let _nit=null;
+function onNameInput(v) { clearTimeout(_nit); _nit=setTimeout(()=>checkSameName(v.trim()),300); }
+
+function checkSameName(name) {
+  const direct=document.getElementById('moDirectNew');
+  if (!name) { hidePtPanel(); direct.style.display='none'; return; }
+  const matches = getPtsByName(name);
+  if (matches.length > 0) {
+    document.getElementById('moPtPanel').style.display='block';
+    document.getElementById('moDirectNew').style.display='none';
+    const pts = loadPts();
+    document.getElementById('moPtList').innerHTML = matches.map(p => {
+      const uid = p.uid ? ` · ${p.uid.length===8?'생년월일: ':'전화: '}${p.uid}` : '';
+      return `<div class="pt-item" data-pid="${p.pid}" onclick="selectPt('${p.pid}',this)">
+        <div style="flex:1"><div class="pt-nm">${p.name} <span style="font-size:9px;color:var(--g400)">#${p.seq}</span></div>
+        <div class="pt-info">초진일: ${p.firstDate||'-'}${uid}</div></div>
+      </div>`;
+    }).join('');
+    document.getElementById('moNewForm').style.display='none';
+    selPid=null;
+  } else {
+    hidePtPanel();
+    direct.style.display='block'; // 새 환자 → 구별정보 입력
+    selPid=null;
+  }
+}
+
+function hidePtPanel() {
+  document.getElementById('moPtPanel').style.display='none';
+  document.getElementById('moDirectNew').style.display='none';
+}
+
+function selectPt(pid,el) {
+  selPid=pid;
+  document.querySelectorAll('.pt-item').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function selectNewPt() {
+  selPid='__new__';
+  document.getElementById('moNewForm').style.display='block';
+  document.getElementById('moNewId').value='';
+  document.querySelectorAll('.pt-item').forEach(e=>e.classList.remove('sel'));
+}
+
+function openMo(dk, si, tLabel) {
+  pendSlot={dk,si}; selPid=null;
+  const sched=getSched();
+  const val=(sched[dk]||{})[si];
+  const existName = val&&val.name ? val.name : '';
+  const existPid = val&&val.pid ? val.pid : null;
+  const isDbl = val&&val.double;
+
+  document.getElementById('moInfo').textContent=`📅 ${dk}  ⏰ ${tLabel}`;
+  document.getElementById('moName').value=existName;
+  hidePtPanel();
+  document.getElementById('moDirectNew').style.display='none';
+  if (existPid) { selPid=existPid; }
+
+  const nextSlot=TS[si+1];
+  const canDbl=nextSlot&&!nextSlot.lunch;
+  document.getElementById('tb2').disabled=!canDbl;
+  document.getElementById('tb2').style.opacity=canDbl?'1':'.4';
+  setBT(isDbl?2:1);
+  document.getElementById('moOv').classList.add('open');
+  // 기존 예약이 있으면 환자 정보 수정 패널 표시
+  const editPanel = document.getElementById('moPtEditPanel');
+  if(existPid && editPanel){
+    const pt = getPt(existPid)||{};
+    const charts = loadCharts();
+    const chartD = charts[existPid]||{};
+    document.getElementById('moEditPhone').value = pt.uid||chartD.phone||'';
+    document.getElementById('moEditMemo').value = chartD.memo||'';
+    editPanel.style.display='block';
+  } else if(editPanel){
+    editPanel.style.display='none';
+  }
+  setTimeout(()=>document.getElementById('moName').focus(),80);
+}
+
+function closeMo() { document.getElementById('moOv').classList.remove('open'); pendSlot=null; selPid=null; }
+
+function saveSlot() {
+  if(!pendSlot)return;
+  const name = document.getElementById('moName').value.trim();
+  const sched = getSched();
+  const {dk,si}=pendSlot;
+  if(!sched[dk])sched[dk]={};
+  if(!name){ delete sched[dk][si]; saveSched(sched); closeMo(); renderSched(); return; }
+
+  let pid = selPid;
+  if (!pid || pid==='__new__') {
+    // 신규 등록
+    const uid = (pid==='__new__')
+      ? document.getElementById('moNewId').value.trim()
+      : document.getElementById('moIdDirect').value.trim();
+    pid = regPt(name, uid, dk);
+  } else if (!loadPts()[pid]) {
+    pid = regPt(name, '', dk);
+  }
+
+  const ptName = (loadPts()[pid]||{}).name || name;
+  sched[dk][si] = btType===2 ? {pid, name:ptName, double:true} : {pid, name:ptName};
+  saveSched(sched); closeMo(); renderSched();
+}
+
+function savePtEdit(){
+  if(!pendSlot) return;
+  const sched=getSched();
+  const val=(sched[pendSlot.dk]||{})[pendSlot.si];
+  if(!val||!val.pid) return;
+  const pid=val.pid;
+  const phone=document.getElementById('moEditPhone').value.trim();
+  const memo=document.getElementById('moEditMemo').value.trim();
+  // 전화번호 → 환자 레지스트리
+  if(phone){
+    const pts=loadPts();
+    if(pts[pid]){pts[pid].uid=phone;savePts(pts);}
+  }
+  // 메모 → 상담기록지
+  if(memo){
+    const charts=loadCharts();
+    if(!charts[pid])charts[pid]={};
+    charts[pid].memo=memo;
+    saveCharts(charts);
+  }
+  const btn=document.querySelector('#moPtEditPanel button');
+  if(btn){btn.textContent='✅ 저장됨';setTimeout(()=>{btn.textContent='환자 정보 저장';},1400);}
+}
+
+function clearSlot() {
+  if(!pendSlot)return;
+  const sched=getSched(); const{dk,si}=pendSlot;
+  if(sched[dk]) delete sched[dk][si];
+  saveSched(sched); closeMo(); renderSched();
+}
+
+document.getElementById('moName').addEventListener('keydown',e=>{if(e.key==='Enter')saveSlot();if(e.key==='Escape')closeMo();});
+document.getElementById('moOv').addEventListener('click',e=>{if(e.target===document.getElementById('moOv'))closeMo();});
+
+// ══════════════════════════════════════════════
+// 환자 검색
+// ══════════════════════════════════════════════
+function doSearch(q) {
+  const res = document.getElementById('searchRes');
+  q = q.trim();
+  if (!q) { res.classList.remove('open'); return; }
+  const pts = loadPts();
+  const sched = getSched();
+  const matches = Object.entries(pts).filter(([,p])=>p.name.includes(q)||(p.uid&&p.uid.includes(q)));
+  if (matches.length===0) {
+    res.innerHTML='<div class="sr-none">검색 결과 없음</div>'; res.classList.add('open'); return;
+  }
+  res.innerHTML = matches.map(([pid,p])=>{
+    // 마지막 예약일 찾기
+    let lastDk='';
+    for(const dk of Object.keys(sched).sort().reverse()){
+      for(const si of Object.keys(sched[dk])){
+        const v=sched[dk][si];
+        if(v&&v.pid===pid){lastDk=dk;break;}
+      }
+      if(lastDk)break;
+    }
+    const uid=p.uid?` · ${p.uid.length===8?'생년월일':p.uid.length===4?'전화끝4':''}: ${p.uid}`:'';
+    return `<div class="sr-item" onclick="openChartByPid('${pid}')">
+      <div class="sr-name">${p.name} <span style="font-size:10px;color:var(--g400)">#${p.seq}</span></div>
+      <div class="sr-info">초진: ${p.firstDate||'-'}${uid} · 최근: ${lastDk||'-'}</div>
+    </div>`;
+  }).join('');
+  res.classList.add('open');
+}
+
+function openChartByPid(pid) {
+  document.getElementById('searchRes').classList.remove('open');
+  document.getElementById('searchInp').value='';
+  openChart(pid);
+}
+
+document.addEventListener('click',e=>{
+  if(!document.getElementById('searchRes').contains(e.target)&&e.target!==document.getElementById('searchInp'))
+    document.getElementById('searchRes').classList.remove('open');
+});
+
+// ══════════════════════════════════════════════
+// 카운트 헬퍼
+// ══════════════════════════════════════════════
+function countDay(sched, dk) {
+  const dd=sched[dk]; if(!dd)return{total:0,newPt:0,re:0,s1:0,s2:0,timed:0};
+  let total=0,newPt=0,re=0,s1=0,s2=0;
+  for(const si of Object.keys(dd)){
+    const v=dd[si]; if(!v||!v.name)continue;
+    const isDbl=v.double;
+    // 2타임 상단만 카운트 (하단은 저장 안 됨)
+    total++;
+    if(isDbl)s2++;else s1++;
+    if(isNewPatient(v.pid,sched,dk,parseInt(si)))newPt++;else re++;
+  }
+  // timed: 1타임환산 총량 (2타임은 2로 계산)
+  const timed = s1 + s2*2;
+  return{total,newPt,re,s1,s2,timed};
+}
+
+function countPeriod(sched,start,end){
+  let total=0,newPt=0,re=0,s1=0,s2=0,timed=0;
+  const cur=new Date(start);
+  while(cur<=end){
+    const c=countDay(sched,dkStr(cur));
+    total+=c.total;newPt+=c.newPt;re+=c.re;s1+=c.s1;s2+=c.s2;timed+=c.timed;
+    cur.setDate(cur.getDate()+1);
+  }
+  return{total,newPt,re,s1,s2,timed};
+}
+
+function getWkDates6(mon){const a=[];for(let i=0;i<6;i++){const d=new Date(mon);d.setDate(d.getDate()+i);a.push(d);}return a;}
+
+function getAllWeeks(year){
+  const w=[];let d=new Date(year,0,1);
+  while(d.getDay()!==1)d.setDate(d.getDate()+1);
+  while(w.length<60){
+    const mon=new Date(d),sat=new Date(d);sat.setDate(sat.getDate()+5);
+    if(mon.getFullYear()===year||sat.getFullYear()===year)w.push(new Date(d));
+    d.setDate(d.getDate()+7);if(d.getFullYear()>year+1)break;
+  }
+  return w;
+}
+
+function getBilling(year){
+  const p=[];
+  for(let m=0;m<12;m++){
+    const s=new Date(year,m,8),e=new Date(year,m+1,7);
+    p.push({label:`${year}.${String(m+1).padStart(2,'0')}.08 ~ ${e.getFullYear()}.${String(e.getMonth()+1).padStart(2,'0')}.07`,start:s,end:e,midDate:new Date(year,m,20)});
+  }
+  return p;
+}
+
+// ══════════════════════════════════════════════
+// INIT YEAR SELECTORS
+// ══════════════════════════════════════════════
+function initYrs(){
+  const cy=new Date().getFullYear();
+  const ys=[];for(let y=cy-2;y<=cy+5;y++)ys.push(y);
+  ['yrW','yrM','yrR'].forEach(id=>{
+    document.getElementById(id).innerHTML=ys.map(y=>`<option value="${y}"${y===cy?' selected':''}>${y}년</option>`).join('');
+  });
+  const ms=document.getElementById('moW');
+  if(ms)ms.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}"${i===new Date().getMonth()?' selected':''}>${i+1}월</option>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// 주간 통계
+// ══════════════════════════════════════════════
+function renderWS(){
+  const year=parseInt(document.getElementById('yrW').value);
+  const moIdx=parseInt(document.getElementById('moW').value);
+  const sched=getSched();
+  const allWeeks=getAllWeeks(year);
+  // 해당 월에 속하는 주차만 (월~토 중 하나라도 해당 월)
+  const weeks=allWeeks.filter(mon=>{
+    const dates=getWkDates6(mon);
+    return dates.some(d=>d.getMonth()===moIdx&&d.getFullYear()===year);
+  });
+
+  let totTotal=0,totNew=0,totRe=0,totS1=0,totS2=0,totTimed=0,maxV=0;
+  const rows=weeks.map((mon,idx)=>{
+    const dates=getWkDates6(mon);
+    const dayCounts=dates.map(d=>countDay(sched,dkStr(d)));
+    const sum=dayCounts.reduce((a,c)=>({
+      total:a.total+c.total,newPt:a.newPt+c.newPt,re:a.re+c.re,
+      s1:a.s1+c.s1,s2:a.s2+c.s2,timed:a.timed+c.timed
+    }),{total:0,newPt:0,re:0,s1:0,s2:0,timed:0});
+    totTotal+=sum.total;totNew+=sum.newPt;totRe+=sum.re;
+    totS1+=sum.s1;totS2+=sum.s2;totTimed+=sum.timed;
+    if(sum.timed>maxV)maxV=sum.timed;
+    const s=dates[0],e=dates[5];
+    return{idx:idx+1,period:`${String(s.getMonth()+1).padStart(2,'0')}.${String(s.getDate()).padStart(2,'0')}~${String(e.getMonth()+1).padStart(2,'0')}.${String(e.getDate()).padStart(2,'0')}`,dayCounts,sum};
+  });
+
+  document.getElementById('wsCards').innerHTML=`
+    <div class="sc"><div class="lbl">월 총 예약(명)</div><div class="val">${totTotal}</div><div class="sub">1타임 ${totS1} / 2타임 ${totS2}</div></div>
+    <div class="sc navy"><div class="lbl">총 타임 환산</div><div class="val">${totTimed}</div><div class="sub">타임 (2타임=×2)</div></div>
+    <div class="sc green"><div class="lbl">신규(초진)</div><div class="val">${totNew}</div><div class="sub">명</div></div>
+    <div class="sc gold"><div class="lbl">재진</div><div class="val">${totRe}</div><div class="sub">명</div></div>`;
+
+  // 막대그래프
+  const bChart=document.getElementById('barChart');
+  bChart.innerHTML='';
+  rows.forEach(r=>{
+    const col=document.createElement('div'); col.className='bar-col';
+    const pct=maxV>0?(r.sum.timed/maxV*100):0;
+    const s1Pct=r.sum.timed>0?(r.sum.s1/r.sum.timed*100):0;
+    col.innerHTML=`<div class="bar-v" style="font-size:9px">${r.sum.timed||''}</div>
+      <div class="bar-stack" style="height:${pct}%">
+        <div class="bar-new" style="height:${s1Pct}%" title="1타임: ${r.sum.s1}"></div>
+        <div class="bar-re" style="height:${100-s1Pct}%" title="2타임: ${r.sum.s2}"></div>
+      </div>
+      <div class="bar-lbl">${r.idx}주<br><span style="font-size:7px">${r.sum.s1}+${r.sum.s2}×2</span></div>`;
+    bChart.appendChild(col);
+  });
+
+  document.getElementById('wsBody').innerHTML=rows.map(r=>`
+    <tr>
+      <td>${r.idx}주차</td><td style="font-size:10px">${r.period}</td>
+      ${r.dayCounts.map(c=>`<td style="color:${c.total>0?'var(--teal)':'var(--g400)'};font-weight:${c.total>0?'600':'400'}">${c.total||'-'}</td>`).join('')}
+      <td style="font-weight:700;color:var(--navy)">${r.sum.total}</td>
+      <td style="color:var(--g600)">${r.sum.s1||'-'}</td>
+      <td style="color:var(--purple);font-weight:600">${r.sum.s2||'-'}</td>
+      <td style="color:var(--gold);font-weight:700">${r.sum.timed}</td>
+      <td style="color:var(--green);font-weight:600">${r.sum.newPt||'-'}</td>
+      <td style="color:var(--teal);font-weight:600">${r.sum.re||'-'}</td>
+    </tr>`).join('')+
+    `<tr class="tr-row"><td colspan="2">합계</td><td colspan="6"></td><td>${totTotal}</td><td>${totS1}</td><td>${totS2}</td><td>${totTimed}</td><td>${totNew}</td><td>${totRe}</td></tr>`;
+}
+
+// ══════════════════════════════════════════════
+// 월간 통계
+// ══════════════════════════════════════════════
+function renderMS(){
+  const year=parseInt(document.getElementById('yrM').value);
+  const sched=getSched();const bps=getBilling(year);
+  let totTotal=0,totNew=0,totRe=0,maxC=0,maxL='';
+  const rows=bps.map(p=>{
+    const c=countPeriod(sched,p.start,p.end);
+    totTotal+=c.total;totNew+=c.newPt;totRe+=c.re;
+    if(c.total>maxC){maxC=c.total;maxL=p.label.split('.').slice(0,2).join('.');}
+    return{...p,c};
+  });
+  document.getElementById('msCards').innerHTML=`
+    <div class="sc"><div class="lbl">연간 총 환자</div><div class="val">${totTotal.toLocaleString()}</div><div class="sub">명</div></div>
+    <div class="sc green"><div class="lbl">연간 신규</div><div class="val">${totNew}</div><div class="sub">명</div></div>
+    <div class="sc gold"><div class="lbl">연간 재진</div><div class="val">${totRe}</div><div class="sub">명</div></div>
+    <div class="sc navy"><div class="lbl">최다 월</div><div class="val" style="font-size:13px">${maxL||'-'}</div><div class="sub">${maxC}명</div></div>`;
+  document.getElementById('msBody').innerHTML=rows.map(r=>`
+    <tr><td>${r.label}</td>
+    <td style="color:${r.c.total>0?'var(--teal)':'var(--g400)'};font-weight:${r.c.total?'600':'400'}">${r.c.total||'-'}명</td>
+    <td style="color:var(--green);font-weight:600">${r.c.newPt||'-'}</td>
+    <td style="color:var(--teal);font-weight:600">${r.c.re||'-'}</td></tr>`).join('')+
+    `<tr class="tr-row"><td>합계</td><td>${totTotal}명</td><td>${totNew}</td><td>${totRe}</td></tr>`;
+}
+
+// ══════════════════════════════════════════════
+// 수익 계산 (단가 기간별 적용)
+// ══════════════════════════════════════════════
+function renderRV(){
+  const year=parseInt(document.getElementById('yrR').value);
+  const sched=getSched();const bps=getBilling(year);
+  let tp=0,tg=0,tm=0;
+  const fmt=n=>n.toLocaleString()+'원';
+  const rows=bps.map(p=>{
+    const c=countPeriod(sched,p.start,p.end);
+    const pr=getPriceForDate(p.midDate);
+    const legacy=isLegacyDate(p.midDate);
+    const gross=c.s1*pr.s1 + c.s2*pr.s2;
+    const mine=Math.round(gross*MY_RATE);
+    tp+=c.total;tg+=gross;tm+=mine;
+    return{...p,c,pr,gross,mine,legacy};
+  });
+  document.getElementById('rvCards').innerHTML=`
+    <div class="sc"><div class="lbl">연간 총 환자</div><div class="val">${tp.toLocaleString()}</div><div class="sub">명</div></div>
+    <div class="sc gold"><div class="lbl">연간 총 매출</div><div class="val">${(tg/10000).toFixed(0)}</div><div class="sub">만원</div></div>
+    <div class="sc navy"><div class="lbl">내 연간 수익 20%</div><div class="val">${(tm/10000).toFixed(0)}</div><div class="sub">만원</div></div>`;
+  document.getElementById('rvBody').innerHTML=rows.map(r=>`
+    <tr>
+      <td style="text-align:left">${r.label}</td>
+      <td>${r.c.s1||'-'}</td>
+      <td>${r.c.s2||'-'}</td>
+      <td style="text-align:right">${r.gross?fmt(r.gross):'-'}</td>
+      <td style="text-align:right;color:var(--gold);font-weight:700">${r.mine?fmt(r.mine):'-'}</td>
+      <td><span class="price-tag${r.legacy?' legacy':''}">${r.legacy?'구단가':'신단가'}</span></td>
+    </tr>`).join('')+
+    `<tr class="tr-row"><td style="text-align:left">합계</td><td colspan="2">${tp}명</td><td style="text-align:right">${fmt(tg)}</td><td style="text-align:right">${fmt(tm)}</td><td></td></tr>`;
+}
+
+// ══════════════════════════════════════════════
+// 상담기록지
+// ══════════════════════════════════════════════
+const BM = {F:[],B:[],SL:[],SR:[]};
+
+// 환자의 총 방문 횟수 (스케줄에서 pid 등장 횟수)
+function countVisits(pid, sched) {
+  let cnt = 0;
+  for (const dk of Object.keys(sched)) {
+    for (const si of Object.keys(sched[dk])) {
+      const v = sched[dk][si];
+      if (v && v.pid === pid) cnt++;
+    }
+  }
+  return cnt;
+}
+
+// 방문 날짜 목록 (오름차순)
+function getVisitDates(pid, sched) {
+  const dates = new Set();
+  for (const dk of Object.keys(sched)) {
+    for (const si of Object.keys(sched[dk])) {
+      const v = sched[dk][si];
+      if (v && v.pid === pid) dates.add(dk);
+    }
+  }
+  return [...dates].sort();
+}
+
+function openChart(pid) {
+  curChPid=pid;
+  const pt=getPt(pid)||{};
+  const sched=getSched();
+  const visitDates=getVisitDates(pid,sched);
+  const visitCount=visitDates.length;
+  document.getElementById('cPatLbl').textContent=
+    `환자: ${pt.name||pid}  |  초진: ${pt.firstDate||'-'}  |  총 ${visitCount}회 방문  |  전화: ${pt.uid||'-'}`;
+  const charts=loadCharts();
+  const d=charts[pid]||{};
+  // 기존 S 키 데이터 → SL로 마이그레이션
+  ['F','B','SL','SR'].forEach(k=>{
+    const legacy = (k==='SL' && d.bm && d.bm['S']) ? d.bm['S'] : null;
+    BM[k]=(d.bm&&d.bm[k])?[...d.bm[k]]:(legacy||[]);
+  });
+  // 수기 전용 바디맵 초기화
+  ['F','B','SL','SR'].forEach(k=>{
+    PEN_BM[k]=(d.penBm&&d.penBm[k])?[...d.penBm[k]]:[];
+  });
+  const s=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||'';};
+  s('cfName',d.name||pt.name);s('cfAge',d.age);s('cfFd',d.fd||pt.firstDate||new Date().toISOString().slice(0,10));
+  s('cfPhone',d.phone||pt.uid||'');
+  // 방문횟수 자동 표시
+  const vc=document.getElementById('cfVisitCount');
+  if(vc) vc.value=`총 ${visitCount}회 (최근: ${visitDates[visitDates.length-1]||'-'})`;
+  s('cfDisease',d.disease);s('cfSgR',d.sgr);s('cfAlD',d.ald);s('cfMemo',d.memo);
+  document.getElementById('cfVas').value=d.vas||0;document.getElementById('vasV').textContent=d.vas||0;
+  const setR=(name,val)=>document.querySelectorAll(`input[name="${name}"]`).forEach(e=>{e.checked=e.value===val;});
+  setR('cfG',d.g);setR('cfHx',d.hx);setR('cfSg',d.sg);setR('cfAl',d.al);
+  renderAllBM();
+  switchChMode('digital');
+  document.getElementById('chOv').classList.add('open');
+}
+
+function closeChart(){document.getElementById('chOv').classList.remove('open');curChPid=null;}
+
+function collectD(){
+  const g=id=>document.getElementById(id)?.value||'';
+  const r=name=>document.querySelector(`input[name="${name}"]:checked`)?.value||'';
+  return{
+    name:g('cfName'),g:r('cfG'),age:g('cfAge'),fd:g('cfFd'),phone:g('cfPhone'),
+    hx:r('cfHx'),disease:g('cfDisease'),sg:r('cfSg'),sgr:g('cfSgR'),
+    al:r('cfAl'),ald:g('cfAlD'),
+    vas:g('cfVas'),bm:{F:[...BM.F],B:[...BM.B],SL:[...BM.SL],SR:[...BM.SR]},
+    memo:g('cfMemo'),
+    // 수기 탭 전용 필드
+    penVas:g('penVas'),
+    penBm:{F:[...PEN_BM.F],B:[...PEN_BM.B],SL:[...PEN_BM.SL],SR:[...PEN_BM.SR]},
+    penAggr:g('penAggr'),penOther:g('penOther'),penMemo:g('penMemo'),
+    savedAt:new Date().toISOString()
+  };
+}
+
+function saveChart(){
+  if(!curChPid)return;
+  // 두 캔버스(배경+필기) 합성 후 저장
+  const bgCv  = document.getElementById('bgCv');
+  const penCv = document.getElementById('penCv');
+  if(bgCv && penCv && bgCv.width && penCv.width){
+    try{
+      // 임시 캔버스에 합성
+      const tmpCv = document.createElement('canvas');
+      tmpCv.width = bgCv.width; tmpCv.height = bgCv.height;
+      const tmpCtx = tmpCv.getContext('2d');
+      tmpCtx.drawImage(bgCv, 0, 0);   // 배경
+      tmpCtx.drawImage(penCv, 0, 0);  // 필기 위에 얹기
+      const pd = loadPen();
+      pd[curChPid] = tmpCv.toDataURL();
+      // 필기 레이어만 따로 저장 (복원용)
+      pd[curChPid + '_draw'] = penCv.toDataURL();
+      savePen(pd);
+    }catch(e){ console.warn('canvas save failed', e); }
+  }
+  const charts=loadCharts();charts[curChPid]=collectD();saveCharts(charts);
+  // 전화번호 → 환자 레지스트리 업데이트
+  const d=collectD();
+  if(d.phone){
+    const pts=loadPts();
+    if(pts[curChPid]){pts[curChPid].uid=d.phone;savePts(pts);}
+  }
+  const btn=document.querySelector('.ca-sv');
+  if(btn){btn.textContent='✅ 저장됨';setTimeout(()=>{btn.textContent='💾 저장';},1500);}
+}
+
+function switchChMode(m){
+  chMode=m;
+  document.getElementById('chtD').className='cht'+(m==='digital'?' on':'');
+  document.getElementById('chtP').className='cht'+(m==='pen'?' on':'');
+  document.getElementById('chDigital').style.display=m==='digital'?'block':'none';
+  document.getElementById('chPen').style.display=m==='pen'?'block':'none';
+  if(m==='pen'){
+    // 수기 탭 환자 정보 표시
+    const pt=getPt(curChPid)||{};
+    const sched=getSched();
+    const visitDates=getVisitDates(curChPid,sched);
+    const el=document.getElementById('penPatInfo');
+    const el2=document.getElementById('penVisitInfo');
+    if(el) el.textContent=`${pt.name||''}  |  초진: ${pt.firstDate||'-'}  |  전화: ${pt.uid||'-'}`;
+    if(el2) el2.textContent=`총 ${visitDates.length}회 방문 (최근: ${visitDates[visitDates.length-1]||'-'})`;
+    // 저장된 수기 전용 데이터 로드
+    const charts=loadCharts();
+    const d=charts[curChPid]||{};
+    const sv2=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v||'';};
+    sv2('penVas',d.penVas||'0');
+    const pvEl=document.getElementById('penVasV');if(pvEl)pvEl.textContent=d.penVas||'0';
+    sv2('penAggr',d.penAggr);sv2('penOther',d.penOther);sv2('penMemo',d.penMemo);
+    // 수기 전용 바디맵 로드
+    ['F','B','SL','SR'].forEach(k=>{
+      PEN_BM[k]=(d.penBm&&d.penBm[k])?[...d.penBm[k]]:[];
+    });
+    renderAllPenBM();
+    // pcWrap이 실제로 렌더된 후 캔버스 초기화 (rAF 2프레임 대기)
+    const pd = loadPen();
+    const drawKey = curChPid + '_draw';
+    const doInitCanvas = () => {
+      initCv();
+      initCvForm(); // 배경(bgCv)에 PDF 양식 그리기
+      if(curChPid && pd[drawKey]){
+        loadCvImg(pd[drawKey]); // 필기 레이어만 복원
+      } else if(curChPid && pd[curChPid] && !pd[drawKey]){
+        loadCvImg(pd[curChPid]); // 구버전 호환
+      }
+    };
+    // DOM이 보이는 상태가 될 때까지 rAF 2번 대기
+    requestAnimationFrame(()=>requestAnimationFrame(doInitCanvas));
+  }
+}
+
+// ── 바디맵 (디지털 탭) ──
+function bmClick(e,key){
+  const svg=e.currentTarget;const r=svg.getBoundingClientRect();const vb=svg.viewBox.baseVal;
+  const x=Math.round((e.clientX-r.left)/r.width*vb.width);
+  const y=Math.round((e.clientY-r.top)/r.height*vb.height);
+  const idx=BM[key].findIndex(p=>Math.hypot(p.x-x,p.y-y)<7);
+  if(idx>=0)BM[key].splice(idx,1);else BM[key].push({x,y});
+  renderBM(key);
+}
+function renderBM(key){
+  const id={F:'bmF',B:'bmB',SL:'bmSL',SR:'bmSR'}[key];const svg=document.getElementById(id);if(!svg)return;
+  svg.querySelectorAll('.pm').forEach(el=>el.remove());
+  BM[key].forEach(p=>{
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r','4');
+    c.setAttribute('fill','rgba(220,53,69,.8)');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','1');
+    c.classList.add('pm');svg.appendChild(c);
+  });
+}
+function renderAllBM(){['F','B','SL','SR'].forEach(k=>renderBM(k));}
+
+// ── 바디맵 (수기 탭 전용) ──
+const PEN_BM = {F:[],B:[],SL:[],SR:[]};
+function penBmClick(e,key){
+  const svg=e.currentTarget;const r=svg.getBoundingClientRect();const vb=svg.viewBox.baseVal;
+  const x=Math.round((e.clientX-r.left)/r.width*vb.width);
+  const y=Math.round((e.clientY-r.top)/r.height*vb.height);
+  const idx=PEN_BM[key].findIndex(p=>Math.hypot(p.x-x,p.y-y)<7);
+  if(idx>=0)PEN_BM[key].splice(idx,1);else PEN_BM[key].push({x,y});
+  renderPenBM(key);
+}
+function renderPenBM(key){
+  const id={F:'penBmF',B:'penBmB',SL:'penBmSL',SR:'penBmSR'}[key];
+  const svg=document.getElementById(id);if(!svg)return;
+  svg.querySelectorAll('.ppm').forEach(el=>el.remove());
+  PEN_BM[key].forEach(p=>{
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r','5');
+    c.setAttribute('fill','rgba(220,53,69,.85)');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','1.5');
+    c.classList.add('ppm');svg.appendChild(c);
+  });
+}
+function renderAllPenBM(){['F','B','SL','SR'].forEach(k=>renderPenBM(k));}
+
+// ══════════════════════════════════════════════
+// 펜 (S펜/손가락) - 압력 감지 지원
+// ══════════════════════════════════════════════
+const PEN_COLORS=['#000000','#1a2744','#dc3545','#2a7f8a','#c8963e','#7c3aed','#16a34a','#ffffff'];
+let penMode='draw', penHist=[], penDrawing=false, penLX=0, penLY=0, penCtx=null;
+
+function initColorDots(){
+  document.getElementById('cDots').innerHTML=PEN_COLORS.map((c,i)=>
+    `<div class="cdot${i===0?' on':''}" style="background:${c};${c==='#ffffff'?'border:2px solid #ccc':''}" data-c="${c}" onclick="setPenColor(this)"></div>`
+  ).join('');
+}
+function getPenColor(){return document.querySelector('.cdot.on')?.dataset.c||'#000';}
+function setPenColor(el){document.querySelectorAll('.cdot').forEach(e=>e.classList.remove('on'));el.classList.add('on');}
+function setPM(m){
+  penMode=m;
+  document.getElementById('pDraw').className='ptb-btn'+(m==='draw'?' on':'');
+  document.getElementById('pErase').className='ptb-btn'+(m==='erase'?' on':'');
+}
+
+function initCv(){
+  const wrap = document.getElementById('pcWrap');
+  const bgCv = document.getElementById('bgCv');
+  const penCv = document.getElementById('penCv');
+  // pcWrap이 표시된 후 실제 크기 사용 (display:none이면 0이 됨)
+  const rawW = wrap.getBoundingClientRect().width || wrap.offsetWidth || wrap.clientWidth;
+  const W = Math.max(rawW - 2, 300);
+  const H = Math.round(W * 1.414);
+
+  // 두 캔버스 동일 크기
+  bgCv.width = W;  bgCv.height = H;
+  penCv.width = W; penCv.height = H;
+
+  // spacer로 래퍼 높이 확보
+  const sp = document.getElementById('pcSpacer');
+  if(sp){ sp.style.width = W+'px'; sp.style.height = H+'px'; sp.style.display='block'; }
+
+  penCtx = penCv.getContext('2d');
+  penHist = [];
+
+  // 필기 이벤트는 penCv에만
+  penCv.onpointerdown = e => { penCv.setPointerCapture(e.pointerId); penStart(e); };
+  penCv.onpointermove = e => { if(penDrawing) penMove(e); };
+  penCv.onpointerup   = () => penEnd();
+  penCv.onpointercancel = () => penEnd();
+}
+
+// 배경(PDF/양식)을 bgCv에 렌더
+let bgImageData = null; // 배경 스냅샷 (복원용)
+
+function renderBgForm(){
+  const bgCv = document.getElementById('bgCv');
+  if(!bgCv) return;
+  const ctx = bgCv.getContext('2d');
+  drawFormOnCv(ctx, bgCv.width, bgCv.height);
+  bgImageData = ctx.getImageData(0, 0, bgCv.width, bgCv.height);
+}
+
+function penStart(e){
+  penDrawing = true;
+  const r = e.target.getBoundingClientRect();
+  penLX = e.clientX - r.left;
+  penLY = e.clientY - r.top;
+}
+
+function penMove(e){
+  if(!penDrawing || !penCtx) return;
+  const penCv = document.getElementById('penCv');
+  const r = penCv.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  const baseSz = parseInt(document.getElementById('pSz').value) || 2;
+  const pressure = e.pressure > 0 ? e.pressure : 0.5;
+  const sz = penMode === 'erase' ? baseSz * 5 : Math.max(1, baseSz * pressure * 1.5);
+
+  if(penMode === 'erase'){
+    // 필기 캔버스만 지움 → 배경 보존
+    penCtx.globalCompositeOperation = 'destination-out';
+    penCtx.strokeStyle = 'rgba(0,0,0,1)';
+  } else {
+    penCtx.globalCompositeOperation = 'source-over';
+    penCtx.strokeStyle = getPenColor();
+  }
+  penCtx.lineWidth = sz;
+  penCtx.lineCap = 'round';
+  penCtx.lineJoin = 'round';
+  penCtx.beginPath();
+  penCtx.moveTo(penLX, penLY);
+  penCtx.lineTo(x, y);
+  penCtx.stroke();
+  penLX = x; penLY = y;
+}
+
+function penEnd(){
+  if(!penDrawing) return;
+  penDrawing = false;
+  const penCv = document.getElementById('penCv');
+  penHist.push(penCtx.getImageData(0, 0, penCv.width, penCv.height));
+  if(penHist.length > 40) penHist.shift();
+}
+
+function undoCv(){
+  if(penHist.length > 1){
+    penHist.pop();
+    penCtx.clearRect(0, 0, document.getElementById('penCv').width, document.getElementById('penCv').height);
+    penCtx.putImageData(penHist[penHist.length-1], 0, 0);
+  } else if(penHist.length === 1){
+    penHist.pop();
+    penCtx.clearRect(0, 0, document.getElementById('penCv').width, document.getElementById('penCv').height);
+  }
+}
+
+function clearCv(){
+  // 필기 캔버스만 초기화 — 배경은 유지
+  const penCv = document.getElementById('penCv');
+  penCtx.clearRect(0, 0, penCv.width, penCv.height);
+  penHist = [];
+}
+
+function drawFormOnCv(ctx, W, H){
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, W, H);
+
+  const pts = loadPts(), pt = pts[curChPid] || {};
+  const sched = getSched();
+  const visitDates = getVisitDates(curChPid, sched);
+  const fs = n => Math.max(9, Math.round(W / n));
+
+  ctx.strokeStyle = '#111';
+  ctx.fillStyle   = '#111';
+
+  // ── 타이틀 박스 ──
+  ctx.lineWidth = 2.5;
+  const titleW = Math.round(W * 0.42), titleH = 34;
+  ctx.strokeRect((W-titleW)/2, 8, titleW, titleH);
+  ctx.font = `bold ${fs(22)}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('상담  기록지', W/2, 30);
+  ctx.textAlign = 'left';
+  ctx.lineWidth = 1.2;
+
+  // ── 기본정보 행 ──
+  let y = 48;
+  const row1H = 28;
+  ctx.strokeRect(8, y, W-16, row1H);
+  ctx.beginPath(); ctx.moveTo(W*0.38,y); ctx.lineTo(W*0.38,y+row1H); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W*0.68,y); ctx.lineTo(W*0.68,y+row1H); ctx.stroke();
+  ctx.font = `bold ${fs(36)}px sans-serif`;
+  ctx.fillText(`성명 :  ${pt.name||''}`, 14, y+19);
+  ctx.fillText('성별/나이 :', W*0.39, y+19);
+  ctx.fillText('초진일자 :  20', W*0.69, y+19);
+  y += row1H;
+
+  // ── 안내문 ──
+  ctx.font = `bold ${fs(40)}px sans-serif`;
+  ctx.fillText('아래사항 중 해당되는 것이 있다면 기입해 주세요.', 14, y+14);
+  y += 20;
+
+  // ── 1. 병력/수술 ──
+  const s1H = Math.round(H * 0.088);
+  ctx.strokeRect(8, y, W-16, s1H);
+  ctx.font = `bold ${fs(40)}px sans-serif`;
+  ctx.fillText('1. 현재 가지고 있거나 겪은 적이 있던 질환/수술 경험을 적어주세요.(정형외과, 치료시 신경써야될)', 14, y+13);
+  ctx.font = `${fs(44)}px sans-serif`;
+  ctx.fillText('이전 병력 여부    1. 있다(      )     2. 없다(      )     3. 질환명(', 18, y+27);
+  ctx.fillText('수술 경험            1. 있다(      )     2. 없다(      )     3. 수술 사유(', 18, y+42);
+  y += s1H;
+
+  // ── 2. 알러지 ──
+  const s2H = Math.round(H * 0.062);
+  ctx.strokeRect(8, y, W-16, s2H);
+  ctx.font = `bold ${fs(40)}px sans-serif`;
+  ctx.fillText('2. 알러지가 있으신가요?(피부관련)', 14, y+13);
+  ctx.font = `${fs(44)}px sans-serif`;
+  ctx.fillText('1. 있음(                                   )       2. 없음(            )', 18, y+28);
+  y += s2H;
+
+  // ── 바디맵 + VAS ──
+  const bmH = Math.round(H * 0.30);
+  ctx.strokeRect(8, y, W-16, bmH);
+  ctx.font = `bold ${fs(24)}px sans-serif`;
+  ctx.fillText('어디가  불편하신가요?(아픈부위 체크)', 14, y+16);
+
+  // VAS 영역 (오른쪽 28%)
+  const vasX = Math.round(W * 0.73);
+  ctx.beginPath(); ctx.setLineDash([3,3]);
+  ctx.moveTo(vasX, y+20); ctx.lineTo(vasX, y+bmH);
+  ctx.strokeStyle='#bbb'; ctx.stroke();
+  ctx.setLineDash([]); ctx.strokeStyle='#111';
+
+  ctx.font=`bold ${fs(36)}px sans-serif`; ctx.textAlign='center';
+  ctx.fillText('VAS(통증정도)', vasX+(W-16-vasX)/2, y+16);
+  ctx.textAlign='left';
+  ctx.font=`${fs(54)}px sans-serif`; ctx.fillStyle='#555';
+  ctx.fillText('숫자통증등급', vasX+6, y+28);
+  ctx.fillStyle='#111';
+  const vx=vasX+8, vy2=y+34, vw2=W-22-vasX, vh2=8;
+  ctx.fillStyle='#eee'; ctx.fillRect(vx,vy2,vw2,vh2);
+  ctx.strokeRect(vx,vy2,vw2,vh2); ctx.fillStyle='#111';
+  for(let i=0;i<=10;i++){
+    const x2=vx+i*(vw2/10);
+    ctx.beginPath(); ctx.moveTo(x2,vy2+vh2); ctx.lineTo(x2,vy2+vh2+4); ctx.stroke();
+    ctx.font=`${fs(60)}px sans-serif`; ctx.textAlign='center';
+    ctx.fillText(String(i), x2, vy2+vh2+13);
+  }
+  ctx.textAlign='left'; ctx.font=`${fs(58)}px sans-serif`; ctx.fillStyle='#666';
+  ctx.fillText('통증이 없음', vx, vy2+vh2+26);
+  const vasLines=['상상할 수','없을 정도의','심한 통증'];
+  ctx.font=`${fs(62)}px sans-serif`;
+  vasLines.forEach((l,i)=>{
+    const tw=ctx.measureText(l).width;
+    ctx.fillText(l, W-14-tw, vy2+vh2+16+i*11);
+  });
+  ctx.fillStyle='#111';
+
+  // 바디맵 3칸 구분선
+  const bodyW = vasX - 16;
+  const colW  = Math.round(bodyW / 3);
+  for(let i=1;i<3;i++){
+    ctx.beginPath(); ctx.setLineDash([3,3]);
+    ctx.moveTo(8+colW*i, y+22); ctx.lineTo(8+colW*i, y+bmH);
+    ctx.strokeStyle='#ccc'; ctx.stroke();
+    ctx.setLineDash([]); ctx.strokeStyle='#111';
+  }
+
+  const cx0=8+colW*0+colW/2, cx1=8+colW*1+colW/2, cx2=8+colW*2+colW/2;
+  const bodyTopY=y+24;
+  const sc=Math.max(0.60, (bmH-38)/178);
+
+  // ── 인체 그리기 함수들 (ctx 파라미터 사용) ──
+  function _drawFront(cx,by,s){
+    ctx.strokeStyle='#333'; ctx.lineWidth=Math.max(0.7,s*0.85);
+    ctx.beginPath(); ctx.ellipse(cx,by+10*s,9*s,10*s,0,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-3*s,by+19*s); ctx.lineTo(cx-3*s,by+23*s);
+                     ctx.moveTo(cx+3*s,by+19*s); ctx.lineTo(cx+3*s,by+23*s); ctx.stroke();
+    // 팔(좌)
+    ctx.beginPath(); ctx.moveTo(cx-7*s,by+23*s);
+    ctx.bezierCurveTo(cx-18*s,by+24*s,cx-22*s,by+30*s,cx-21*s,by+38*s);
+    ctx.bezierCurveTo(cx-20*s,by+44*s,cx-17*s,by+49*s,cx-15*s,by+51*s);
+    ctx.lineTo(cx-16*s,by+66*s); ctx.stroke();
+    // 팔(우)
+    ctx.beginPath(); ctx.moveTo(cx+7*s,by+23*s);
+    ctx.bezierCurveTo(cx+18*s,by+24*s,cx+22*s,by+30*s,cx+21*s,by+38*s);
+    ctx.bezierCurveTo(cx+20*s,by+44*s,ctx+17*s,by+49*s,cx+15*s,by+51*s);
+    ctx.lineTo(cx+16*s,by+66*s); ctx.stroke();
+    // 몸통
+    ctx.beginPath(); ctx.moveTo(cx-7*s,by+23*s);
+    ctx.bezierCurveTo(cx-14*s,by+28*s,cx-14*s,by+48*s,cx-12*s,by+62*s);
+    ctx.bezierCurveTo(cx-10*s,by+67*s,cx-5*s,by+70*s,cx,by+70*s);
+    ctx.bezierCurveTo(cx+5*s,by+70*s,cx+10*s,by+67*s,cx+12*s,by+62*s);
+    ctx.bezierCurveTo(cx+14*s,by+48*s,cx+14*s,by+28*s,cx+7*s,by+23*s); ctx.stroke();
+    // 쇄골
+    ctx.lineWidth=Math.max(0.5,s*0.6);
+    ctx.beginPath(); ctx.moveTo(cx-9*s,by+26*s); ctx.bezierCurveTo(cx-4*s,by+28*s,cx+4*s,by+28*s,cx+9*s,by+26*s); ctx.stroke();
+    // 가슴(여성)
+    ctx.beginPath(); ctx.moveTo(cx-11*s,by+37*s); ctx.bezierCurveTo(cx-9*s,by+42*s,cx-5*s,by+44*s,cx-2*s,by+42*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+11*s,by+37*s); ctx.bezierCurveTo(cx+9*s,by+42*s,cx+5*s,by+44*s,cx+2*s,by+42*s); ctx.stroke();
+    ctx.lineWidth=Math.max(0.7,s*0.85);
+    // 골반
+    ctx.beginPath(); ctx.moveTo(cx-12*s,by+62*s);
+    ctx.bezierCurveTo(cx-14*s,by+66*s,cx-14*s,by+72*s,cx-11*s,by+74*s);
+    ctx.bezierCurveTo(cx-6*s,by+77*s,cx,by+78*s,cx+6*s,by+77*s);
+    ctx.bezierCurveTo(cx+11*s,by+75*s,cx+14*s,by+72*s,cx+12*s,by+66*s); ctx.stroke();
+    // 허벅지~종아리
+    ctx.beginPath(); ctx.moveTo(cx-11*s,by+74*s); ctx.lineTo(cx-12*s,by+106*s);
+                     ctx.moveTo(cx+11*s,by+74*s); ctx.lineTo(cx+12*s,by+106*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-12*s,by+106*s);
+    ctx.bezierCurveTo(cx-13*s,by+114*s,cx-12*s,by+120*s,cx-10*s,by+122*s);
+    ctx.bezierCurveTo(cx-8*s,by+123*s,cx-6*s,by+122*s,cx-5*s,by+119*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+12*s,by+106*s);
+    ctx.bezierCurveTo(cx+13*s,by+114*s,cx+12*s,by+120*s,cx+10*s,by+122*s);
+    ctx.bezierCurveTo(cx+8*s,by+123*s,cx+6*s,by+122*s,cx+5*s,by+119*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-10*s,by+122*s); ctx.lineTo(cx-10*s,by+150*s);
+                     ctx.moveTo(cx+10*s,by+122*s); ctx.lineTo(cx+10*s,by+150*s); ctx.stroke();
+    // 발
+    ctx.beginPath(); ctx.moveTo(cx-10*s,by+150*s);
+    ctx.bezierCurveTo(cx-13*s,by+155*s,cx-14*s,by+158*s,cx-11*s,by+159*s);
+    ctx.bezierCurveTo(cx-6*s,by+160*s,cx-1*s,by+159*s,cx,by+156*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+10*s,by+150*s);
+    ctx.bezierCurveTo(cx+13*s,by+155*s,cx+14*s,by+158*s,cx+11*s,by+159*s);
+    ctx.bezierCurveTo(cx+6*s,by+160*s,cx+1*s,by+159*s,cx,by+156*s); ctx.stroke();
+    ctx.strokeStyle='#111';
+  }
+
+  function _drawBack(cx,by,s){
+    ctx.strokeStyle='#333'; ctx.lineWidth=Math.max(0.7,s*0.85);
+    ctx.beginPath(); ctx.ellipse(cx,by+10*s,9*s,10*s,0,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-3*s,by+19*s); ctx.lineTo(cx-3*s,by+23*s);
+                     ctx.moveTo(cx+3*s,by+19*s); ctx.lineTo(cx+3*s,by+23*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-7*s,by+23*s);
+    ctx.bezierCurveTo(cx-18*s,by+24*s,cx-22*s,by+30*s,cx-21*s,by+38*s);
+    ctx.bezierCurveTo(cx-20*s,by+44*s,cx-17*s,by+49*s,cx-15*s,by+51*s);
+    ctx.lineTo(cx-16*s,by+66*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+7*s,by+23*s);
+    ctx.bezierCurveTo(cx+18*s,by+24*s,cx+22*s,by+30*s,cx+21*s,by+38*s);
+    ctx.bezierCurveTo(cx+20*s,by+44*s,cx+17*s,by+49*s,cx+15*s,by+51*s);
+    ctx.lineTo(cx+16*s,by+66*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-7*s,by+23*s);
+    ctx.bezierCurveTo(cx-14*s,by+28*s,cx-14*s,by+48*s,cx-12*s,by+62*s);
+    ctx.bezierCurveTo(cx-10*s,by+67*s,cx-5*s,by+70*s,cx,by+70*s);
+    ctx.bezierCurveTo(cx+5*s,by+70*s,cx+10*s,by+67*s,cx+12*s,by+62*s);
+    ctx.bezierCurveTo(cx+14*s,by+48*s,cx+14*s,by+28*s,cx+7*s,by+23*s); ctx.stroke();
+    // 척추선
+    ctx.strokeStyle='#666'; ctx.lineWidth=Math.max(0.4,s*0.55); ctx.setLineDash([s*2,s*2]);
+    ctx.beginPath(); ctx.moveTo(cx,by+22*s); ctx.lineTo(cx,by+70*s); ctx.stroke();
+    ctx.setLineDash([]);
+    // 견갑골
+    ctx.lineWidth=Math.max(0.5,s*0.7);
+    ctx.beginPath(); ctx.moveTo(cx-9*s,by+29*s); ctx.bezierCurveTo(cx-7*s,by+37*s,cx-3*s,by+40*s,cx,by+39*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+9*s,by+29*s); ctx.bezierCurveTo(cx+7*s,by+37*s,cx+3*s,by+40*s,cx,by+39*s); ctx.stroke();
+    ctx.strokeStyle='#333'; ctx.lineWidth=Math.max(0.7,s*0.85);
+    ctx.beginPath(); ctx.moveTo(cx-12*s,by+62*s);
+    ctx.bezierCurveTo(cx-14*s,by+66*s,cx-14*s,by+72*s,cx-11*s,by+74*s);
+    ctx.bezierCurveTo(cx-6*s,by+77*s,cx,by+78*s,cx+6*s,by+77*s);
+    ctx.bezierCurveTo(cx+11*s,by+75*s,cx+14*s,by+72*s,cx+12*s,by+66*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-11*s,by+74*s); ctx.lineTo(cx-12*s,by+106*s);
+                     ctx.moveTo(cx+11*s,by+74*s); ctx.lineTo(cx+12*s,by+106*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-12*s,by+106*s);
+    ctx.bezierCurveTo(cx-13*s,by+114*s,cx-12*s,by+120*s,cx-10*s,by+122*s);
+    ctx.bezierCurveTo(cx-8*s,by+123*s,cx-6*s,by+122*s,cx-5*s,by+119*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+12*s,by+106*s);
+    ctx.bezierCurveTo(cx+13*s,by+114*s,cx+12*s,by+120*s,cx+10*s,by+122*s);
+    ctx.bezierCurveTo(cx+8*s,by+123*s,cx+6*s,by+122*s,cx+5*s,by+119*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-10*s,by+122*s); ctx.lineTo(cx-10*s,by+150*s);
+                     ctx.moveTo(cx+10*s,by+122*s); ctx.lineTo(cx+10*s,by+150*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-10*s,by+150*s);
+    ctx.bezierCurveTo(cx-13*s,by+155*s,cx-14*s,by+158*s,cx-11*s,by+159*s);
+    ctx.bezierCurveTo(cx-6*s,by+160*s,cx-1*s,by+159*s,cx,by+156*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+10*s,by+150*s);
+    ctx.bezierCurveTo(cx+13*s,by+155*s,cx+14*s,by+158*s,cx+11*s,by+159*s);
+    ctx.bezierCurveTo(cx+6*s,by+160*s,cx+1*s,by+159*s,cx,by+156*s); ctx.stroke();
+    ctx.strokeStyle='#111';
+  }
+
+  function _drawSide(cx,by,s,armUp){
+    ctx.strokeStyle='#333'; ctx.lineWidth=Math.max(0.7,s*0.85);
+    ctx.beginPath(); ctx.ellipse(cx,by+10*s,8*s,10*s,0,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-2*s,by+19*s); ctx.lineTo(cx-2*s,by+24*s);
+                     ctx.moveTo(cx+2*s,by+19*s); ctx.lineTo(cx+2*s,by+24*s); ctx.stroke();
+    if(armUp){
+      ctx.beginPath(); ctx.moveTo(cx+5*s,by+24*s);
+      ctx.bezierCurveTo(cx+9*s,by+16*s,cx+10*s,by+10*s,cx+9*s,by+5*s);
+      ctx.bezierCurveTo(cx+8*s,by+2*s,cx+5*s,by+2*s,cx+4*s,by+6*s);
+      ctx.bezierCurveTo(cx+3*s,by+12*s,cx+3*s,by+18*s,cx+4*s,by+23*s); ctx.stroke();
+    }
+    // 뒤쪽 팔
+    ctx.beginPath(); ctx.moveTo(cx-5*s,by+25*s);
+    ctx.bezierCurveTo(cx-11*s,by+28*s,cx-13*s,by+36*s,cx-12*s,by+44*s);
+    ctx.bezierCurveTo(cx-11*s,by+50*s,cx-8*s,by+53*s,cx-5*s,by+53*s);
+    ctx.lineTo(cx-6*s,by+66*s); ctx.stroke();
+    if(!armUp){
+      ctx.beginPath(); ctx.moveTo(cx+5*s,by+25*s);
+      ctx.bezierCurveTo(cx+10*s,by+28*s,cx+11*s,by+36*s,cx+10*s,by+44*s);
+      ctx.bezierCurveTo(cx+9*s,by+50*s,cx+7*s,by+52*s,cx+5*s,by+52*s);
+      ctx.lineTo(cx+6*s,by+66*s); ctx.stroke();
+    }
+    // 몸통 앞뒤선
+    ctx.beginPath(); ctx.moveTo(cx+5*s,by+24*s);
+    ctx.bezierCurveTo(cx+9*s,by+29*s,cx+9*s,by+46*s,cx+8*s,by+60*s);
+    ctx.bezierCurveTo(cx+7*s,by+66*s,cx+4*s,by+69*s,cx+2*s,by+70*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-5*s,by+24*s);
+    ctx.bezierCurveTo(cx-9*s,by+29*s,cx-9*s,by+46*s,cx-8*s,by+60*s);
+    ctx.bezierCurveTo(cx-7*s,by+66*s,cx-4*s,by+69*s,cx-2*s,by+70*s); ctx.stroke();
+    // S자 척추선
+    ctx.strokeStyle='#666'; ctx.lineWidth=Math.max(0.4,s*0.55); ctx.setLineDash([s*1.5,s*2]);
+    ctx.beginPath(); ctx.moveTo(cx-2*s,by+22*s);
+    ctx.bezierCurveTo(cx-3*s,by+34*s,cx-2*s,by+46*s,cx-3*s,by+58*s);
+    ctx.bezierCurveTo(cx-4*s,by+64*s,cx-3*s,by+68*s,cx-2*s,by+70*s); ctx.stroke();
+    ctx.setLineDash([]); ctx.strokeStyle='#333'; ctx.lineWidth=Math.max(0.7,s*0.85);
+    // 골반
+    ctx.beginPath(); ctx.moveTo(cx-2*s,by+70*s);
+    ctx.bezierCurveTo(cx-4*s,by+74*s,cx-4*s,by+80*s,cx-2*s,by+82*s);
+    ctx.bezierCurveTo(cx,by+83*s,cx+3*s,by+82*s,cx+5*s,by+79*s);
+    ctx.bezierCurveTo(cx+6*s,by+74*s,cx+5*s,by+70*s,cx+2*s,by+70*s); ctx.stroke();
+    // 다리
+    ctx.beginPath(); ctx.moveTo(cx-2*s,by+82*s); ctx.lineTo(cx-2*s,by+122*s);
+                     ctx.moveTo(cx+5*s,by+82*s); ctx.lineTo(cx+6*s,by+122*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-2*s,by+122*s); ctx.lineTo(cx-2*s,by+152*s);
+                     ctx.moveTo(cx+6*s,by+122*s); ctx.lineTo(cx+6*s,by+152*s); ctx.stroke();
+    // 발
+    ctx.beginPath(); ctx.moveTo(cx-2*s,by+152*s);
+    ctx.bezierCurveTo(cx-5*s,by+156*s,cx-6*s,by+159*s,cx-4*s,by+160*s);
+    ctx.bezierCurveTo(cx+1*s,by+161*s,cx+5*s,by+160*s,cx+6*s,by+157*s); ctx.stroke();
+    ctx.strokeStyle='#111';
+  }
+
+  _drawFront (Math.round(cx0), Math.round(bodyTopY), sc);
+  _drawBack  (Math.round(cx1), Math.round(bodyTopY), sc);
+  _drawSide  (Math.round(cx2), Math.round(bodyTopY), sc, true);
+
+  ctx.font=`${fs(44)}px sans-serif`; ctx.fillStyle='#555'; ctx.textAlign='center';
+  ctx.fillText('원 쪽',  Math.round(cx0), y+bmH-6);
+  ctx.fillText('오른쪽', Math.round(cx1), y+bmH-6);
+  ctx.fillText('원 쪽',  Math.round(cx2), y+bmH-6);
+  ctx.textAlign='left'; ctx.fillStyle='#111';
+
+  y += bmH;
+
+  // ── 하단 5문항 ──
+  const remH = H - y - 6;
+  const q0H  = Math.round(remH * 0.15);
+  const qnH  = Math.round((remH - q0H) / 4);
+
+  ctx.strokeRect(8, y, W-16, q0H);
+  ctx.font=`bold ${fs(40)}px sans-serif`; ctx.fillStyle='#111';
+  ctx.fillText('1. 가장 먼저 해결하였으면 하는 부위는 어디 인가요?', 14, y+13);
+  ctx.font=`${fs(44)}px sans-serif`;
+  ctx.fillText('   1.목(   )  2.허리(   )  3.등(   )  4.어깨(   )  5.기타(                                               )', 14, y+27);
+  y += q0H;
+
+  ['2. 해결되었으면 하는 문제는 어떤건가요?',
+   '3. 언제부터 통증이 지속적으로 느껴지셨나요?',
+   '4. 어떤 자세나 동작을 할 때 통증이 발생하나요?',
+   '5. 그 외 불편한 곳은 어느 부분 인가요?'
+  ].forEach(q => {
+    ctx.strokeRect(8, y, W-16, qnH);
+    ctx.font=`bold ${fs(40)}px sans-serif`; ctx.fillStyle='#111';
+    ctx.fillText(q, 14, y+13);
+    ctx.strokeStyle='#e0e0e0'; ctx.lineWidth=0.7;
+    const lineStep=Math.round((qnH-14)/3);
+    for(let i=1;i<=2;i++){
+      const ly=y+13+i*lineStep;
+      if(ly < y+qnH-4){ ctx.beginPath(); ctx.moveTo(14,ly); ctx.lineTo(W-14,ly); ctx.stroke(); }
+    }
+    ctx.strokeStyle='#111'; ctx.lineWidth=1.2;
+    y += qnH;
+  });
+}
+
+
+function initCvForm(){
+  // 배경 캔버스에 PDF 양식 그리기
+  const bgCv = document.getElementById('bgCv');
+  if(!bgCv || !bgCv.width) return;
+  const ctx = bgCv.getContext('2d');
+  drawFormOnCv(ctx, bgCv.width, bgCv.height);
+  bgImageData = ctx.getImageData(0, 0, bgCv.width, bgCv.height);
+  // 필기 캔버스는 완전 투명으로 시작
+  if(penCtx){
+    penCtx.clearRect(0, 0, document.getElementById('penCv').width, document.getElementById('penCv').height);
+  }
+  penHist = [];
+}
+
+function loadCvImg(dataUrl){
+  // dataUrl에는 필기 레이어만 저장돼 있음
+  const penCv = document.getElementById('penCv');
+  const img = new Image();
+  img.onload = () => {
+    penCtx.clearRect(0, 0, penCv.width, penCv.height);
+    penCtx.drawImage(img, 0, 0, penCv.width, penCv.height);
+    penHist = [penCtx.getImageData(0, 0, penCv.width, penCv.height)];
+  };
+  img.src = dataUrl;
+}
+
+// ── 출력 ──
+function printChart(){
+  saveChart();
+  const d=collectD();
+  const pt=getPt(curChPid)||{};
+  const sched=getSched();
+  const visitDates=getVisitDates(curChPid,sched);
+
+  // 디지털 탭 바디맵 SVG
+  const svgF =document.getElementById('bmF')?.outerHTML||'';
+  const svgB =document.getElementById('bmB')?.outerHTML||'';
+  const svgSL=document.getElementById('bmSL')?.outerHTML||'';
+  const svgSR=document.getElementById('bmSR')?.outerHTML||'';
+
+  // 수기 탭 바디맵 SVG
+  const psvgF =document.getElementById('penBmF')?.outerHTML||'';
+  const psvgB =document.getElementById('penBmB')?.outerHTML||'';
+  const psvgSL=document.getElementById('penBmSL')?.outerHTML||'';
+  const psvgSR=document.getElementById('penBmSR')?.outerHTML||'';
+
+  // 캔버스 이미지 (탭 무관하게 저장된 것 사용)
+  const pd=loadPen();
+  const penImg=pd[curChPid]||'';
+
+  // SVG에 출력용 크기 강제 적용 헬퍼
+  const szSvg=(html,w,h)=>html.replace(/<svg /,'<svg style="width:'+w+'px;height:'+h+'px;display:block;" ');
+
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>상담기록지-${pt.name||curChPid}</title>
+  <style>
+    body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;padding:16px;color:#111;font-size:12px;max-width:720px;margin:0 auto;}
+    h1{text-align:center;font-size:18px;border:2px solid #111;padding:5px 28px;width:fit-content;margin:0 auto 14px;display:block;}
+    .top{display:flex;justify-content:space-between;border:1px solid #111;padding:7px 12px;margin-bottom:8px;font-weight:700;flex-wrap:wrap;gap:6px;}
+    .sec{margin-bottom:8px;border:1px solid #ccc;padding:8px 12px;border-radius:3px;}
+    .st{font-weight:700;margin-bottom:5px;border-bottom:1px solid #aaa;padding-bottom:3px;font-size:12px;}
+    .bms{display:flex;gap:14px;justify-content:center;margin:8px 0;flex-wrap:wrap;align-items:flex-end;}
+    .bm-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;}
+    .bm-wrap svg{border:1px solid #ddd;border-radius:4px;background:#fff;}
+    .bml{text-align:center;font-size:9px;color:#666;}
+    .vasb{display:flex;align-items:center;gap:8px;margin-top:8px;}
+    .vast{flex:1;height:10px;background:linear-gradient(to right,#4caf50,#ffeb3b,#f44336);border-radius:5px;position:relative;max-width:200px;}
+    .vasth{position:absolute;top:-3px;width:14px;height:14px;background:#111;border-radius:50%;transform:translateX(-50%);}
+    .visits{font-size:11px;color:#555;line-height:1.8;}
+    .pen-img{width:100%;border:1px solid #ccc;border-radius:4px;margin-top:6px;}
+    .qa{margin-bottom:6px;} .q{font-weight:600;margin-bottom:2px;font-size:11px;} .a{padding:3px 8px;background:#f5f5f5;min-height:20px;border-radius:3px;font-size:11px;}
+    @media print{body{padding:0;}}
+  </style></head><body>
+  <h1>상담 기록지</h1>
+  <div class="top">
+    <span>성명: ${d.name||pt.name||''}</span>
+    <span>성별/나이: ${d.g||''} / ${d.age||''}세</span>
+    <span>초진일자: ${d.fd||''}</span>
+    <span>총 ${visitDates.length}회 방문</span>
+    <span>전화: ${d.phone||pt.uid||'-'}</span>
+  </div>
+
+  <div class="sec"><div class="st">1. 이전 병력 및 수술</div>
+    이전 병력: <b>${d.hx||'-'}</b> &nbsp; 질환명: <b>${d.disease||'-'}</b><br>
+    수술 경험: <b>${d.sg||'-'}</b> &nbsp; 수술 사유: <b>${d.sgr||'-'}</b>
+  </div>
+
+  <div class="sec"><div class="st">2. 알러지 (피부관련)</div>
+    ${d.al||'-'} ${d.ald?'— '+d.ald:''}
+  </div>
+
+  <div class="sec"><div class="st">통증 부위 — 디지털 체크</div>
+    <div class="bms">
+      <div class="bm-wrap">${szSvg(svgF,72,148)}<div class="bml">앞면</div></div>
+      <div class="bm-wrap">${szSvg(svgB,72,148)}<div class="bml">뒷면</div></div>
+      <div class="bm-wrap">${szSvg(svgSL,54,148)}<div class="bml">좌측면</div></div>
+      <div class="bm-wrap">${szSvg(svgSR,54,148)}<div class="bml">우측면</div></div>
+    </div>
+    <div class="vasb"><span style="font-size:11px">VAS:</span>
+      <div class="vast"><div class="vasth" style="left:${(d.vas||0)*10}%"></div></div>
+      <b>${d.vas||0} / 10</b>
+    </div>
+  </div>
+
+  <div class="sec"><div class="st">통증 부위 — 수기 체크</div>
+    <div class="bms">
+      <div class="bm-wrap">${szSvg(psvgF,72,148)}<div class="bml">앞면</div></div>
+      <div class="bm-wrap">${szSvg(psvgB,72,148)}<div class="bml">뒷면</div></div>
+      <div class="bm-wrap">${szSvg(psvgSL,54,148)}<div class="bml">좌측면</div></div>
+      <div class="bm-wrap">${szSvg(psvgSR,54,148)}<div class="bml">우측면</div></div>
+    </div>
+    <div class="vasb"><span style="font-size:11px">VAS:</span>
+      <div class="vast"><div class="vasth" style="left:${(d.penVas||0)*10}%"></div></div>
+      <b>${d.penVas||0} / 10</b>
+    </div>
+  </div>
+
+  ${(d.penAggr||d.penOther||d.penMemo)?`
+  <div class="sec"><div class="st">호소 내용 (수기 탭 입력)</div>
+    ${d.penAggr?`<div class="qa"><div class="q">통증 유발 자세/동작</div><div class="a">${d.penAggr}</div></div>`:''}
+    ${d.penOther?`<div class="qa"><div class="q">그 외 불편한 부분</div><div class="a">${d.penOther}</div></div>`:''}
+    ${d.penMemo?`<div class="qa"><div class="q">치료사 메모</div><div class="a">${d.penMemo}</div></div>`:''}
+  </div>`:''}
+
+  ${d.memo?`<div class="sec"><div class="st">치료사 메모 (디지털)</div>${d.memo}</div>`:''}
+
+  ${penImg?`<div class="sec"><div class="st">✏️ 자유 필기 (수기 캔버스)</div><img class="pen-img" src="${penImg}"></div>`:''}
+
+  <div class="sec"><div class="st">방문 기록</div>
+    <div class="visits">${visitDates.length?visitDates.map((dk,i)=>`<span>${i+1}회차: ${dk}</span>`).join('&nbsp;&nbsp;'):'없음'}</div>
+  </div>
+
+  <script>window.onload=()=>window.print()<\/script>
+  </body></html>`);
+  win.document.close();
+}
+
+document.getElementById('chOv').addEventListener('click',e=>{if(e.target===document.getElementById('chOv'))closeChart();});
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+migrate();
+initYrs();
+initColorDots();
+renderSched();
+
+// ── iOS Safari 설치 안내 (standalone 아닐 때 최초 1회) ──
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isInStandaloneMode = window.navigator.standalone === true;
+const iosShown = sessionStorage.getItem('ios_hint_shown');
+if (isIOS && !isInStandaloneMode && !iosShown) {
+  setTimeout(() => {
+    const b = document.getElementById('iosBanner');
+    if (b) { b.style.display = 'block'; sessionStorage.setItem('ios_hint_shown','1'); }
+  }, 2500);
+}
+
+// ── 오프라인/온라인 감지 ──
+function updateOnlineStatus() {
+  const b = document.getElementById('offlineBanner');
+  if (!b) return;
+  b.style.display = navigator.onLine ? 'none' : 'block';
+}
+window.addEventListener('online',  updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+// ── 현재 HTML 파일 자체를 Cache에 저장 (오프라인 지원) ──
+if ('caches' in window) {
+  caches.open('dochyo-pwa-v1').then(cache => {
+    cache.put(location.href, new Response(document.documentElement.outerHTML, {
+      headers: { 'Content-Type': 'text/html; charset=utf-8' }
+    }));
+  }).catch(() => {});
+}
+
+// ══════════════════════════════════════════════
+// PWA — Service Worker 등록 + 설치 배너
+// ══════════════════════════════════════════════
+
+// Service Worker 인라인 등록 (Blob URL 방식 - 별도 파일 불필요)
+const SW_CODE = `
+const CACHE = 'dochyo-pwa-v1';
+const ASSETS = ['/'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', e => {
+  // HTML 파일 요청은 network-first (항상 최신 유지)
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request).catch(() => caches.match(e.request))
+    );
+    return;
+  }
+  // 나머지는 cache-first
+  e.respondWith(
+    caches.match(e.request).then(cached => {
+      if (cached) return cached;
+      return fetch(e.request).then(res => {
+        if (!res || res.status !== 200) return res;
+        const clone = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, clone));
+        return res;
+      }).catch(() => cached);
+    })
+  );
+});
+`;
+
+if ('serviceWorker' in navigator) {
+  const blob = new Blob([SW_CODE], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl, { scope: './' })
+    .then(reg => console.log('SW 등록:', reg.scope))
+    .catch(err => console.warn('SW 등록 실패 (로컬 파일에서는 정상):', err));
+}
+
+// ── 설치 배너 (안드로이드 Chrome) ──
+let deferredPrompt = null;
+const installBanner = document.getElementById('installBanner');
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (installBanner) installBanner.style.display = 'flex';
+});
+
+window.addEventListener('appinstalled', () => {
+  if (installBanner) installBanner.style.display = 'none';
+  deferredPrompt = null;
+});
+
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    if (installBanner) installBanner.style.display = 'none';
+  });
+}
+
+function dismissBanner() {
+  if (installBanner) installBanner.style.display = 'none';
+}
+</script>
+</body>
+</html>
